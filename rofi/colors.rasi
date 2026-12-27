@@ -1,10 +1,5 @@
 * {
-  primary: #d6c2ff;
-  secondary: #d6c2ff;
-  tertiary: #d6c2ff;
-  background: #1a1a1a;
-  surface: #1a1a1a;
-  on_surface: #ffffff;
-  outline: #312f35;
-  error: #ff0000;
+  background-color: #16131c;
+  text-color: #eae1f4;
+  border-color: #4a4354;
 }

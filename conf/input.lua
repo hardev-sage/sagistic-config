@@ -13,7 +13,6 @@ return function(vars)
       },
     },
   })
-
   hl.gesture({
     fingers = 3,
     direction = "horizontal",

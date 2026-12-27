@@ -5,9 +5,9 @@ base = pathlib.Path.home() / "sagistic config"
 theme_path = base / "conf/theme.lua"
 
 palette = {
-    "primary": "#d6c2ff", "secondary": "#d6c2ff", "tertiary": "#d6c2ff",
-    "surface": "#1a1a1a", "on_surface": "#ffffff", "outline": "#312f35",
-    "shadow": "#1a1a1a", "error": "#ff0000",
+    "primary": "#d6c2ff", "secondary": "#cbb8ff", "tertiary": "#b9a6ff",
+    "surface": "#16131c", "on_surface": "#eae1f4", "outline": "#4a4354",
+    "shadow": "#000000", "error": "#ff6b6b",
 }
 if theme_path.exists():
     txt = theme_path.read_text()
@@ -19,33 +19,64 @@ def hex2rgb(h):
     h = h.lstrip("#")
     return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))
 
-def rgb2hsv(rgb):
-    return colorsys.rgb_to_hsv(rgb[0]/255.0, rgb[1]/255.0, rgb[2]/255.0)
+def rgb2hex(rgb):
+    return "#{:02x}{:02x}{:02x}".format(*rgb)
 
-role_rgb = {k: hex2rgb(v) for k, v in palette.items()}
-role_hsv = {k: rgb2hsv(v) for k, v in role_rgb.items()}
+def lum(rgb):
+    r, g, b = [x/255.0 for x in rgb]
+    return 0.2126*r + 0.7152*g + 0.0722*b
+
+def mix(c1, c2, t):
+    return tuple(int(c1[i]*(1-t) + c2[i]*t) for i in range(3))
+
+p_rgb = {k: hex2rgb(v) for k, v in palette.items()}
+
+surf = p_rgb["surface"]
+if lum(surf) > 0.35:
+    surf = mix(p_rgb["primary"], (20, 17, 26), 0.84)
+
+on_surf = p_rgb["on_surface"]
+if lum(on_surf) < 0.65:
+    on_surf = mix((234, 225, 244), p_rgb["primary"], 0.10)
+
+outline = p_rgb["outline"]
+if lum(outline) > 0.45 or lum(outline) < 0.12:
+    outline = mix(surf, on_surf, 0.28)
+
+primary = p_rgb["primary"]
+if lum(primary) < 0.42:
+    primary = mix(primary, (255, 255, 255), 0.40)
+
+role_rgb = {
+    "primary": primary,
+    "secondary": p_rgb["secondary"],
+    "tertiary": p_rgb["tertiary"],
+    "surface": surf,
+    "on_surface": on_surf,
+    "outline": outline,
+    "error": p_rgb["error"],
+}
+role_hsv = {k: colorsys.rgb_to_hsv(*[x/255.0 for x in v]) for k, v in role_rgb.items()}
 
 def pick_role(rgb):
     r, g, b = [x/255.0 for x in rgb]
     h, s, v = colorsys.rgb_to_hsv(r, g, b)
-    lum = 0.2126*r + 0.7152*g + 0.0722*b
-    if lum < 0.30:
+    l = 0.2126*r + 0.7152*g + 0.0722*b
+    if l < 0.35:
         return "surface"
-    if lum > 0.82 and s < 0.25:
+    if l > 0.65 and s < 0.25:
         return "on_surface"
     if s > 0.25:
-        best = None
-        bestd = 9
+        best, bestd = "primary", 9.0
         for role in ("primary", "secondary", "tertiary"):
-            rh, rs, rv = role_hsv[role]
+            rh = role_hsv[role][0]
             d = min(abs(h-rh), 1-abs(h-rh))
             if d < bestd:
-                bestd = d
-                best = role
-        return best or "primary"
+                bestd, best = d, role
+        return best
     return "outline"
 
-def fmt_color(rgb, alpha=None):
+def fmt(rgb, alpha=None):
     r, g, b = rgb
     if alpha is not None:
         return f"rgba({r},{g},{b},{alpha:.3f})"
@@ -56,44 +87,27 @@ def recolor(text):
         r, g, b = int(m.group(1)), int(m.group(2)), int(m.group(3))
         a = float(m.group(4)) if m.group(4) is not None else None
         role = pick_role((r, g, b))
-        return fmt_color(role_rgb[role], a)
-
+        return fmt(role_rgb[role], a)
     def repl_hex(m):
         h = m.group(1)
         r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
         a = int(h[6:8], 16)/255.0 if len(h) == 8 else None
         role = pick_role((r, g, b))
-        return fmt_color(role_rgb[role], a)
-
+        return fmt(role_rgb[role], a)
     text = re.sub(r'rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([0-9.]+)\s*)?\)', repl_rgba, text)
     text = re.sub(r'#([0-9a-fA-F]{8}|[0-9a-fA-F]{6})', repl_hex, text)
     return text
 
-# Waybar
+# Waybar CSS
 wb_base = base / "waybar/style.base.css"
 wb_out = base / "waybar/style.css"
 if wb_base.exists():
     txt = wb_base.read_text()
     txt = "\n".join(line for line in txt.splitlines() if not line.strip().startswith("@import"))
-    txt = '@import "colors.css";\n' + recolor(txt)
-    wb_out.write_text(txt)
-    print("recolored waybar/style.css")
+    wb_out.write_text(recolor(txt))
 
-# Eww HUD
+# Eww HUD SCSS
 eww_base = base / "eww-hud/eww.base.scss"
 eww_out = base / "eww-hud/eww.scss"
 if eww_base.exists():
     eww_out.write_text(recolor(eww_base.read_text()))
-    print("recolored eww-hud/eww.scss")
-
-# Rofi fallback if template not generated yet
-rofi_out = base / "rofi/config.rasi"
-if not rofi_out.exists():
-    rofi_out.write_text(
-        'configuration { modi: "drun"; show-icons: true; display-drun: "Apps"; }\n'
-        '* { background-color: ' + palette["surface"] + '; text-color: ' + palette["on_surface"] + '; }\n'
-        'window { width: 520px; background-color: ' + palette["surface"] + '; border: 2px; border-color: ' + palette["outline"] + '; border-radius: 12px; padding: 8px; }\n'
-        'inputbar { background-color: ' + palette["surface"] + '; text-color: ' + palette["on_surface"] + '; padding: 6px; }\n'
-        'element selected { background-color: ' + palette["primary"] + '; text-color: ' + palette["surface"] + '; }\n'
-        'element-text { text-color: inherit; }\n'
-    )

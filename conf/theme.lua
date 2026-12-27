@@ -1,10 +1,10 @@
 return {
   primary = "#d6c2ff",
-  secondary = "#d6c2ff",
-  tertiary = "#d6c2ff",
-  surface = "#1a1a1a",
-  on_surface = "#ffffff",
-  outline = "#312f35",
-  shadow = "#1a1a1a",
-  error = "#ff0000",
+  secondary = "#cbb8ff",
+  tertiary = "#b9a6ff",
+  surface = "#16131c",
+  on_surface = "#eae1f4",
+  outline = "#4a4354",
+  shadow = "#000000",
+  error = "#ff6b6b",
 }
