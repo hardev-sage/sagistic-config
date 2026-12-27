@@ -10,9 +10,17 @@ start_once() {
   fi
 }
 
-command -v hyprpolkitagent >/dev/null 2>&1 && start_once hyprpolkitagent hyprpolkitagent
-command -v dunst >/dev/null 2>&1 && start_once dunst dunst
-command -v hypridle >/dev/null 2>&1 && start_once hypridle hypridle
+if command -v hyprpolkitagent >/dev/null 2>&1; then
+  start_once hyprpolkitagent hyprpolkitagent
+fi
+
+if command -v dunst >/dev/null 2>&1; then
+  start_once dunst dunst
+fi
+
+if command -v hypridle >/dev/null 2>&1; then
+  start_once hypridle hypridle
+fi
 
 if command -v waybar >/dev/null 2>&1 && ! pgrep -x waybar >/dev/null 2>&1; then
   if [ -f "$BASE/waybar/config.jsonc" ] && [ -f "$BASE/waybar/style.css" ]; then
