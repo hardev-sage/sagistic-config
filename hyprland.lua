@@ -1,0 +1,10 @@
+local vars = dofile("/home/sage/.config/hypr/conf/variables.lua")
+local theme = dofile("/home/sage/.config/hypr/conf/theme.lua")
+
+dofile("/home/sage/.config/hypr/conf/env.lua")(vars)
+dofile("/home/sage/.config/hypr/conf/monitors.lua")(vars)
+dofile("/home/sage/.config/hypr/conf/input.lua")(vars)
+dofile("/home/sage/.config/hypr/conf/appearance.lua")(vars, theme)
+dofile("/home/sage/.config/hypr/conf/keybinds.lua")(vars)
+dofile("/home/sage/.config/hypr/conf/windowrules.lua")(vars)
+dofile("/home/sage/.config/hypr/conf/autostart.lua")(vars)

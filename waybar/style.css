@@ -1,81 +1,33 @@
-@import url("colors.css");
-@import "/home/sage/.cache/wal/colors-waybar.css";
+@import "colors.css";
 
 * {
-    font-family: "Maple Mono NF", "JetBrainsMono Nerd Font", sans-serif;
-    font-size: 12px;
-    font-weight: 700;
-    border: none;
-    border-radius: 0;
-    min-height: 0;
-    background-image: none;
-    box-shadow: none;
+  font-family: "VictorMono NF";
+  font-size: 12px;
+  border: none;
 }
 
-window#waybar,
-window#waybar.background,
-window.background {
-    background-color: rgba(0, 0, 0, 0);
-    color: @foreground;
+window#waybar {
+  background: transparent;
+  color: @on_surface;
 }
 
-#workspaces,
-#clock,
-#custom-media,
-#pulseaudio,
-#network,
-#battery,
-#tray,
-#custom-clipboard,
-#custom-power {
-    background-color: alpha(@background, 0.88);
-    padding: 0 15px;
-    margin: 6px 4px;
-    border-radius: 999px;
-    border: 1.5px solid alpha(@color4, 0.45);
-    border-bottom: 2.5px solid @color4;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-    color: @color4;
-}
-
-#custom-media.empty,
-#custom-media.stopped {
-    font-size: 0px;
-    min-width: 0px;
-    min-height: 0px;
-    padding: 0px;
-    margin: 0px;
-    border: none;
-    background: transparent;
-    box-shadow: none;
-}
-
-#workspaces { padding: 0 7px; }
 #workspaces button {
-    min-width: 0;
-    padding: 0 4px;
-    margin: 5px 2px;
-    border-radius: 999px;
-    color: alpha(@foreground, 0.42);
-    background-color: transparent;
-    transition: padding 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
-                background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-                color 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-#workspaces button:hover {
-    color: @foreground;
-    background-color: alpha(@color4, 0.22);
-    padding: 0 6px;
-}
-#workspaces button:active { padding: 0 2px; }
-#workspaces button.active {
-    background-color: @color4;
-    color: @color4;
-    min-width: 0;
-    padding: 0 11px;
-    border-radius: 999px;
+  padding: 0 8px;
+  margin: 2px;
+  border-radius: 8px;
+  background: @surface;
+  color: @on_surface;
 }
 
-#tray { padding: 0 11px; }
-#custom-clipboard { padding: 0 11px; }
-#custom-power { padding: 0 12px 0 10px; }
+#workspaces button.active {
+  background: @primary;
+  color: @surface;
+}
+
+#clock, #pulseaudio, #network, #battery, #tray {
+  padding: 0 10px;
+  margin: 2px;
+  border-radius: 8px;
+  background: @surface;
+  color: @on_surface;
+}

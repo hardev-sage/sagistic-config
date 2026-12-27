@@ -1,5 +1,5 @@
 [templates]
-hyprland = { input_path = '/home/sage/sagistic config/matugen/templates/hyprland-colors.conf.tpl', output_path = '/home/sage/sagistic config/conf/theme.conf' }
+hyprland = { input_path = '/home/sage/sagistic config/matugen/templates/hyprland-colors.lua.tpl', output_path = '/home/sage/sagistic config/conf/theme.lua' }
 waybar = { input_path = '/home/sage/sagistic config/matugen/templates/waybar-colors.css.tpl', output_path = '/home/sage/sagistic config/waybar/colors.css' }
 rofi = { input_path = '/home/sage/sagistic config/matugen/templates/rofi-colors.rasi.tpl', output_path = '/home/sage/sagistic config/rofi/colors.rasi' }
 eww = { input_path = '/home/sage/sagistic config/matugen/templates/eww-staircase-colors.scss.tpl', output_path = '/home/sage/sagistic config/eww-staircase/colors.scss' }
