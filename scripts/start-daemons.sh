@@ -10,30 +10,22 @@ start_once() {
   fi
 }
 
-if command -v hyprpolkitagent >/dev/null 2>&1; then
-  start_once hyprpolkitagent hyprpolkitagent
-fi
-if command -v dunst >/dev/null 2>&1; then
-  start_once dunst dunst
-fi
-if command -v hypridle >/dev/null 2>&1; then
-  start_once hypridle hypridle
-fi
+command -v hyprpolkitagent >/dev/null 2>&1 && start_once hyprpolkitagent hyprpolkitagent || true
+command -v dunst >/dev/null 2>&1 && start_once dunst dunst || true
+command -v hypridle >/dev/null 2>&1 && start_once hypridle hypridle || true
+command -v awww-daemon >/dev/null 2>&1 && start_once awww-daemon awww-daemon || true
+command -v swww-daemon >/dev/null 2>&1 && start_once swww-daemon swww-daemon || true
 
 if command -v waybar >/dev/null 2>&1 && ! pgrep -x waybar >/dev/null 2>&1; then
   waybar -c "$BASE/waybar/config.jsonc" -s "$BASE/waybar/style.css" >/dev/null 2>&1 &
 fi
 
-if command -v awww-daemon >/dev/null 2>&1; then
-  start_once awww-daemon awww-daemon
-elif command -v swww-daemon >/dev/null 2>&1; then
-  start_once swww-daemon swww-daemon
-fi
-
 if command -v eww >/dev/null 2>&1; then
-  if ! pgrep -f "eww.*eww-staircase" >/dev/null 2>&1; then
-    eww --config "$BASE/eww-staircase" daemon >/dev/null 2>&1 &
-    sleep 0.3
-    eww --config "$BASE/eww-staircase" open staircase >/dev/null 2>&1 || true
+  if ! pgrep -f "eww.*eww-hud" >/dev/null 2>&1; then
+    pkill -x eww >/dev/null 2>&1 || true
+    sleep 0.2
+    eww --config "$BASE/eww-hud" daemon >/dev/null 2>&1 &
+    sleep 0.5
+    eww --config "$BASE/eww-hud" open-many corner_hud staircase_menu >/dev/null 2>&1 || true
   fi
 fi

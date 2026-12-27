@@ -1,10 +1,11 @@
 (defwindow staircase
   :monitor 0
+  :anchor "top left"
   :geometry (geometry :x "20px" :y "300px" :width "220px" :height "260px")
-  :stacking "fg"
+  :stacking "bg"
   :exclusive false
   (box :class "staircase" :orientation "v"
     (box :class "step s1" (button :class "stair-button" :onclick "kitty" "KITTY"))
-    (box :class "step s2" (button :class "stair-button" :onclick "gtk-launch dev.zed.Zed" "ZED"))
+    (box :class "step s2" (button :class "stair-button" :onclick "zed" "ZED"))
     (box :class "step s3" (button :class "stair-button" :onclick "simpmusic" "SIMPMUSIC"))
-    (box :class "step s4" (button :class "stair-button" :onclick "signal-desktop" "SIGNAL"))))
+    (box :class "step s4" (button :class "stair-button" :onclick "signal" "SIGNAL"))))

@@ -44,7 +44,7 @@ return function(vars, theme)
       inactive_opacity = 0.97,
       shadow = {
         enabled = true,
-        range = 8,
+        range = 6,
         render_power = 3,
         color = shadow,
       },
