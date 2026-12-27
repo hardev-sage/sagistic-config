@@ -78,14 +78,26 @@ Git: `hardev-sage <saarthgupta19@gmail.com>`
 
 ## Keybinds
 
-Defined in `conf/variables.conf`:
-- `$mainMod = SUPER`
-- `$terminal = kitty`
-- `$menu = rofi -show drun`
-- `$browser = xdg-open`
+Live in `conf/keybinds.conf`; variables in `conf/variables.conf`.
 
-Full table lands in `conf/keybinds.conf`
-at Stage 4.
+| Key | Action |
+|---|---|
+| Super (tap alone) | Rofi launcher (`rofi -show drun`) |
+| Super + Q | Kitty terminal |
+| Super + L | Hyprlock |
+| Super + B | Zen browser |
+| Super + C | Close window |
+| Print | Screenshot to clipboard (`grim \| wl-copy`) |
+| Super + 1..5 | Switch workspace 1..5 (5 workspaces only) |
+| Super + Shift + 1..5 | Move window to workspace 1..5 |
+| Super + ` | Special scratchpad |
+| Super + V / P / J / F | Float / pseudo / split / fullscreen |
+| Super + Arrows | Focus; +Shift moves window |
+| Super + Tab | Cycle windows |
+| Super + LMB/RMB | Move / resize window |
+| XF86Audio keys | Volume / mute via `wpctl` |
+
+`workspace_swipe_create_new = false` keeps the workspace count at 5.
 
 ## Symlink Cutover (Stage 6)
 
