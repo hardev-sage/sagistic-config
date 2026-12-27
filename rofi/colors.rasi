@@ -1,0 +1,10 @@
+* {
+  primary: #00000000;
+  secondary: #00000000;
+  tertiary: #00000000;
+  background: #00000000;
+  surface: #00000000;
+  on_surface: #00000000;
+  outline: #00000000;
+  error: #00000000;
+}

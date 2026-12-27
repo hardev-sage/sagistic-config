@@ -120,5 +120,5 @@ ln -sfn "$HOME/sagistic config/matugen"       "$HOME/.config/matugen"
 - [x] Stage 2 — env/monitors/input
 - [x] Stage 3 — theme/appearance
 - [x] Stage 4 — keybinds/rules
-- [ ] Stage 5 — autostart/scripts/Eww
+- [x] Stage 5 — autostart/scripts/Eww
 - [ ] Stage 6 — verify + symlink

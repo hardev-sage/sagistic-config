@@ -1,0 +1,39 @@
+@import "colors.rasi"
+
+configuration {
+  modi: "drun";
+  show-icons: true;
+  display-drun: "Apps";
+  drun-display-format: "{name}";
+  font: "VictorMono NF 10";
+}
+
+* {
+  background-color: @background;
+  text-color: @on_surface;
+}
+
+window {
+  width: 520px;
+  border: 2px;
+  border-color: @outline;
+  border-radius: 12px;
+  background-color: @surface;
+  padding: 8px;
+}
+
+inputbar {
+  background-color: @surface;
+  text-color: @on_surface;
+  border-radius: 8px;
+  padding: 6px;
+}
+
+element selected {
+  background-color: @primary;
+  text-color: @surface;
+}
+
+element-text {
+  text-color: inherit;
+}
