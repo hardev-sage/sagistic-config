@@ -105,7 +105,7 @@ ln -sfn "$HOME/sagistic config/matugen"       "$HOME/.config/matugen"
 
 - [x] Stage 0 — Audit
 - [x] Stage 1 — Skeleton + README + Git
-- [ ] Stage 2 — env/monitors/input
+- [x] Stage 2 — env/monitors/input
 - [ ] Stage 3 — theme/appearance
 - [ ] Stage 4 — keybinds/rules
 - [ ] Stage 5 — autostart/scripts/Eww
