@@ -1,4 +1,4 @@
-@import url("file:///home/sage/.config/waybar/colors.css");
+@import "colors.css";
 
 * {
     font-family: "Maple Mono NF", "JetBrainsMono Nerd Font", sans-serif;

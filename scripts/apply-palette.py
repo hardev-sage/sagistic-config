@@ -75,7 +75,7 @@ wb_out = base / "waybar/style.css"
 if wb_base.exists():
     txt = wb_base.read_text()
     txt = "\n".join(line for line in txt.splitlines() if not line.strip().startswith("@import"))
-    txt = '@import url("file:///home/sage/.config/waybar/colors.css");\n' + recolor(txt)
+    txt = '@import "colors.css";\n' + recolor(txt)
     wb_out.write_text(txt)
     print("recolored waybar/style.css")
 
