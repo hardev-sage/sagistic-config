@@ -18,7 +18,7 @@
 
 (defwindow corner_hud
   :monitor 0
-  :geometry (geometry :x "24px" :y "64px" :width "610px" :height "215px" :anchor "top right")
+  :geometry (geometry :x "18px" :y "56px" :width "470px" :height "150px" :anchor "top right")
   :stacking "bg"
   :focusable false
   (box :class "hud-transparent" :orientation "v" :space-evenly false :halign "end" :spacing 6
