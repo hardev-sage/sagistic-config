@@ -21,6 +21,10 @@ calendar.cal-widget.header { background-color: transparent; color: $primary; fon
 calendar.cal-widget.button { background-color: transparent; color: $primary; }
 calendar.cal-widget:indeterminate { color: $outline; }
 
+/* --- Structured HUD Header --- */
+.hud-header {
+  margin-bottom: 2px;
+}
 .hud-giant-date {
   color: #ffffff;
   font-size: 52px;
@@ -28,12 +32,31 @@ calendar.cal-widget:indeterminate { color: $outline; }
   letter-spacing: -1.5px;
   text-shadow: 0 3px 14px rgba(0, 0, 0, 0.95);
 }
-.hud-accent-day {
+.hud-meta-col {
+  padding-top: 2px;
+}
+.hud-chip-row {
+  margin-bottom: 1px;
+}
+.hud-chip {
+  background-color: rgba($surface, 0.72);
+  border: 1px solid rgba($primary, 0.35);
+  border-radius: 7px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.0px;
+  color: $on_surface;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+.hud-chip-day {
   color: $primary;
-  font-size: 13.5px;
-  font-weight: 900;
-  letter-spacing: 1.2px;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+  border-color: rgba($primary, 0.48);
+  background-color: rgba($surface, 0.68);
+}
+.hud-chip-weather {
+  color: $on_surface;
+  border-color: rgba($on_surface, 0.22);
 }
 .hud-phase-badge {
   background-color: $primary;
@@ -41,26 +64,33 @@ calendar.cal-widget:indeterminate { color: $outline; }
   color: $on_primary;
   font-size: 10px;
   font-weight: 900;
-  padding: 2px 10px;
-  border-radius: 2px;
+  padding: 2.5px 10px;
+  border-radius: 7px;
   letter-spacing: 1.2px;
 }
+.hud-moon-pill {
+  background-color: rgba($surface, 0.55);
+  border: 1px solid rgba($primary, 0.22);
+  border-radius: 7px;
+  padding: 2px 10px;
+}
 .hud-moon-line {
-  color: #ffffff;
-  font-size: 11px;
+  color: rgba($on_surface, 0.92);
+  font-size: 10.5px;
   font-weight: 800;
-  letter-spacing: 0.9px;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+  letter-spacing: 0.8px;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
 }
 .hud-neon-slash {
   background-color: transparent;
   background-image: linear-gradient(to right, transparent 0%, transparent 12%, $primary 72%, $primary 100%);
   min-height: 2px;
-  min-width: 375px;
+  min-width: 430px;
   margin-top: 3px;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
+/* --- Japan Goal Block (UNTOUCHED) --- */
 .hud-goal-card {
   border-radius: 0px 11px 11px 0px;
   background-color: transparent;
@@ -85,6 +115,8 @@ calendar.cal-widget:indeterminate { color: $outline; }
   font-weight: 800;
   letter-spacing: 0.7px;
 }
+
+/* --- Staircase Widget --- */
 .hud-player-title {
   min-width: 205px;
   color: #ffffff;

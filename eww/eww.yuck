@@ -18,17 +18,19 @@
 
 (defwindow corner_hud
   :monitor 0
-  :geometry (geometry :x "28px" :y "68px" :width "560px" :height "210px" :anchor "top right")
+  :geometry (geometry :x "24px" :y "64px" :width "610px" :height "215px" :anchor "top right")
   :stacking "bg"
   :focusable false
-  (box :class "hud-transparent" :orientation "v" :space-evenly false :halign "end" :spacing 4
-    (box :orientation "h" :space-evenly false :halign "end" :spacing 14
-      (label :class "hud-giant-date" :text hud_date)
-      (box :orientation "v" :space-evenly false :valign "center" :spacing 4
-        (box :orientation "h" :space-evenly false :halign "end" :spacing 8
-          (label :class "hud-accent-day" :text "// ${hud_day} • ${hud_weather}")
-          (label :class "hud-phase-badge" :text hud_phase))
-        (label :class "hud-moon-line" :halign "end" :text hud_moon)))
+  (box :class "hud-transparent" :orientation "v" :space-evenly false :halign "end" :spacing 6
+    (box :class "hud-header" :orientation "h" :space-evenly false :halign "end" :valign "center" :spacing 16
+      (label :class "hud-giant-date" :show-truncated false :text hud_date)
+      (box :class "hud-meta-col" :orientation "v" :space-evenly false :halign "end" :valign "center" :spacing 6
+        (box :class "hud-chip-row" :orientation "h" :space-evenly false :halign "end" :valign "center" :spacing 8
+          (label :class "hud-chip hud-chip-day" :show-truncated false :text "// ${hud_day}")
+          (label :class "hud-chip hud-chip-weather" :show-truncated false :text hud_weather)
+          (label :class "hud-phase-badge" :show-truncated false :text hud_phase))
+        (box :class "hud-moon-pill" :orientation "h" :space-evenly false :halign "end" :valign "center"
+          (label :class "hud-moon-line" :show-truncated false :halign "end" :text hud_moon))))
     (box :class "hud-neon-slash")
     (box :class "hud-goal-card" :orientation "v" :space-evenly false :halign "end" :spacing 2
       (label :class "hud-goal-jp" :halign "end" :text "日本留学試験 (EJU) • 東京へ")
