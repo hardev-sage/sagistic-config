@@ -7,6 +7,7 @@ $outline: {{ colors.outline.default.hex }};
 * { font-family: "Maple Mono NF", "JetBrainsMono Nerd Font", sans-serif; }
 window, .hud-transparent { background-color: transparent; background-image: none; }
 
+/* ---------------- Calendar popup ---------------- */
 .cal-box {
   background-color: rgba($surface, 0.92);
   border: 2px solid $primary;
@@ -21,76 +22,69 @@ calendar.cal-widget.header { background-color: transparent; color: $primary; fon
 calendar.cal-widget.button { background-color: transparent; color: $primary; }
 calendar.cal-widget:indeterminate { color: $outline; }
 
-/* --- Structured HUD Header --- */
+/* ---------------- Corner HUD header ---------------- */
 .hud-header {
-  margin-bottom: 0px;
+  margin-bottom: 2px;
 }
 .hud-giant-date {
   color: #ffffff;
-  font-size: 34px;
+  font-size: 46px;
   font-weight: 900;
-  letter-spacing: -1.0px;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+  letter-spacing: -1.4px;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.95);
 }
-.hud-meta-col {
-  padding-top: 1px;
+.hud-meta {
+  padding-top: 2px;
 }
-.hud-chip-row {
+.hud-meta-line {
   margin-bottom: 0px;
 }
-.hud-chip {
-  background-color: rgba($surface, 0.72);
-  border: 1px solid rgba($primary, 0.35);
-  border-radius: 6px;
-  padding: 1.5px 7px;
-  font-size: 9.5px;
+.hud-accent-day {
+  color: $primary;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 1.1px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+}
+.hud-dot {
+  color: rgba($on_surface, 0.6);
+  font-size: 12px;
+  font-weight: 800;
+}
+.hud-weather {
+  color: $on_surface;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.8px;
-  color: $on_surface;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-}
-.hud-chip-day {
-  color: $primary;
-  border-color: rgba($primary, 0.48);
-  background-color: rgba($surface, 0.68);
-}
-.hud-chip-weather {
-  color: $on_surface;
-  border-color: rgba($on_surface, 0.22);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
 }
 .hud-phase-badge {
   background-color: $primary;
   background-image: none;
   color: $on_primary;
-  font-size: 9px;
+  font-size: 9.5px;
   font-weight: 900;
-  padding: 1.5px 8px;
-  border-radius: 6px;
-  letter-spacing: 1.0px;
-}
-.hud-moon-pill {
-  background-color: rgba($surface, 0.55);
-  border: 1px solid rgba($primary, 0.22);
-  border-radius: 6px;
-  padding: 1.5px 8px;
+  padding: 2px 9px;
+  border-radius: 4px;
+  letter-spacing: 1.1px;
 }
 .hud-moon-line {
-  color: rgba($on_surface, 0.92);
-  font-size: 9.5px;
+  color: rgba($on_surface, 0.88);
+  font-size: 10.5px;
   font-weight: 800;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.8px;
   text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
 }
 .hud-neon-slash {
   background-color: transparent;
   background-image: linear-gradient(to right, transparent 0%, transparent 12%, $primary 72%, $primary 100%);
   min-height: 2px;
-  min-width: 310px;
-  margin-top: 2px;
-  margin-bottom: 4px;
+  min-width: 420px;
+  margin-top: 4px;
+  margin-bottom: 6px;
 }
 
-/* --- Japan Goal Block (UNTOUCHED) --- */
+/* ---------------- Japan goal block (untouched) ---------------- */
 .hud-goal-card {
   border-radius: 0px 11px 11px 0px;
   background-color: transparent;
@@ -116,7 +110,7 @@ calendar.cal-widget:indeterminate { color: $outline; }
   letter-spacing: 0.7px;
 }
 
-/* --- Staircase Widget --- */
+/* ---------------- Staircase widget ---------------- */
 .hud-player-title {
   min-width: 205px;
   color: #ffffff;
