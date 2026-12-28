@@ -32,5 +32,14 @@ fi
 
 hyprctl reload >/dev/null 2>&1 || true
 pgrep -x waybar >/dev/null 2>&1 && pkill -SIGUSR2 -x waybar >/dev/null 2>&1 || true
-pgrep -x eww >/dev/null 2>&1 && eww reload >/dev/null 2>&1 || true
+if pgrep -x eww >/dev/null 2>&1; then
+  eww --config "$BASE/eww" reload >/dev/null 2>&1 || {
+    pkill -x eww >/dev/null 2>&1 || true
+    sleep 0.4
+    setsid -f eww --config "$BASE/eww" daemon >/dev/null 2>&1
+    sleep 0.6
+    eww --config "$BASE/eww" open-many corner_hud staircase_menu >/dev/null 2>&1 || true
+    eww --config "$BASE/eww" close cal_popup >/dev/null 2>&1 || true
+  }
+fi
 pidof kitty >/dev/null 2>&1 && kill -SIGUSR1 "$(pidof kitty)" 2>/dev/null || true
