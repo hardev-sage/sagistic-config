@@ -38,7 +38,7 @@
     },
     "clock": {
         "format": "{:%a %d %b  \u2022  %I:%M %p}",
-        "on-click": "eww open --toggle cal_popup",
+        "on-click": "eww --config \"/home/sage/sagistic config/eww\" open --toggle cal_popup",
         "tooltip": false
     },
     "custom/media": {
