@@ -1,3 +1,4 @@
+@import "colors.css";
 
 * {
     font-family: "Maple Mono NF", "JetBrainsMono Nerd Font", sans-serif;
@@ -13,7 +14,7 @@
 window#waybar,
 window#waybar.background,
 window.background {
-    background-color: rgba(22,19,28,0.000);
+    background-color: rgba(0, 0, 0, 0);
     color: @foreground;
 }
 
@@ -32,7 +33,7 @@ window.background {
     border-radius: 999px;
     border: 1.5px solid alpha(@color4, 0.45);
     border-bottom: 2.5px solid @color4;
-    box-shadow: 0 2px 8px rgba(22,19,28,0.350);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     color: @color4;
 }
 

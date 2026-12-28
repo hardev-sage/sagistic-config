@@ -2,9 +2,17 @@
 mode = "dark"
 
 [templates.hyprland]
-input_path = '/home/sage/sagistic config/matugen/templates/hyprland-colors.lua.tpl'
+input_path = '/home/sage/sagistic config/matugen/templates/hyprland.lua.tpl'
 output_path = '/home/sage/sagistic config/conf/theme.lua'
 
+[templates.eww]
+input_path = '/home/sage/sagistic config/matugen/templates/eww.scss.tpl'
+output_path = '/home/sage/sagistic config/eww/eww.scss'
+
+[templates.waybar]
+input_path = '/home/sage/sagistic config/matugen/templates/waybar.css.tpl'
+output_path = '/home/sage/sagistic config/waybar/colors.css'
+
 [templates.rofi]
-input_path = '/home/sage/sagistic config/matugen/templates/rofi-config.rasi.tpl'
-output_path = '/home/sage/sagistic config/rofi/config.rasi'
+input_path = '/home/sage/sagistic config/matugen/templates/rofi.rasi.tpl'
+output_path = '/home/sage/sagistic config/rofi/colors.rasi'

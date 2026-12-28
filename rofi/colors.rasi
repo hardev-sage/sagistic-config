@@ -1,5 +1,10 @@
 * {
-  background-color: #16131c;
-  text-color: #eae1f4;
-  border-color: #4a4354;
+    bg: #141218;
+    bg-card: #141218;
+    bg-alt: #27242a;
+    fg: #fffafc;
+    fg-muted: #a8a2af;
+    accent: #d4c2ff;
+    accent-text: #290a62;
+    secondary: #d2c5ed;
 }

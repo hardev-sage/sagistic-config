@@ -1,10 +1,16 @@
-local vars = dofile("/home/sage/.config/hypr/conf/variables.lua")
-local theme = dofile("/home/sage/.config/hypr/conf/theme.lua")
+-- Sagistic Config — Modular Hyprland Lua Entry Point
+-- Hyprland 0.57.2 (Aquamarine 0.16.0)
+-- Modules in ~/sagistic config/conf/, live via ~/.config/hypr/conf symlink.
+-- Absolute base path means --verify-config works before symlinks are created.
 
-dofile("/home/sage/.config/hypr/conf/env.lua")(vars)
-dofile("/home/sage/.config/hypr/conf/monitors.lua")(vars)
-dofile("/home/sage/.config/hypr/conf/input.lua")(vars)
-dofile("/home/sage/.config/hypr/conf/appearance.lua")(vars, theme)
-dofile("/home/sage/.config/hypr/conf/keybinds.lua")(vars)
-dofile("/home/sage/.config/hypr/conf/windowrules.lua")(vars)
-dofile("/home/sage/.config/hypr/conf/autostart.lua")(vars)
+local base = "/home/sage/sagistic config"
+local vars  = dofile(base .. "/conf/variables.lua")
+local theme = dofile(base .. "/conf/theme.lua")
+
+dofile(base .. "/conf/env.lua")(vars)
+dofile(base .. "/conf/monitors.lua")(vars)
+dofile(base .. "/conf/input.lua")(vars)
+dofile(base .. "/conf/appearance.lua")(vars, theme)
+dofile(base .. "/conf/keybinds.lua")(vars)
+dofile(base .. "/conf/windowrules.lua")(vars)
+dofile(base .. "/conf/autostart.lua")(vars)

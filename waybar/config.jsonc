@@ -1,3 +1,4 @@
+// Sagistic Waybar — 5 workspaces
 {
     "layer": "top",
     "position": "top",
@@ -31,7 +32,8 @@
             "1": [],
             "2": [],
             "3": [],
-            "4": []
+            "4": [],
+            "5": []
         }
     },
     "clock": {
