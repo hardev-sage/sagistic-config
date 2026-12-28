@@ -3,4 +3,6 @@ return function(vars)
   for i = 1, vars.workspaceCount do
     hl.workspace_rule({ workspace = tostring(i), persistent = true })
   end
+  -- Secret workspace 6: persistent, hidden from Waybar
+  hl.workspace_rule({ workspace = "6", persistent = true })
 end

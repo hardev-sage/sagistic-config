@@ -1,4 +1,4 @@
-// Sagistic Waybar — 5 workspaces
+// Sagistic Waybar — 5 workspaces, workspace 6 hidden
 {
     "layer": "top",
     "position": "top",
@@ -22,11 +22,12 @@
         "custom/power"
     ],
     "hyprland/workspaces": {
-        "format": "\u25cf",
+        "format": "●",
         "on-click": "activate",
         "show-special": false,
         "ignore-workspaces": [
-            "special.*"
+            "special.*",
+            "^6$"
         ],
         "persistent-workspaces": {
             "1": [],
@@ -37,7 +38,7 @@
         }
     },
     "clock": {
-        "format": "{:%a %d %b  \u2022  %I:%M %p}",
+        "format": "{:%a %d %b  •  %I:%M %p}",
         "on-click": "eww --config \"/home/sage/sagistic config/eww\" open --toggle cal_popup",
         "tooltip": false
     },
@@ -57,15 +58,15 @@
         "format-muted": "    Mute",
         "format-icons": {
             "default": [
-                "\uf026",
-                "\uf027",
-                "\uf028"
+                "",
+                "",
+                ""
             ]
         },
         "on-click": "pavucontrol"
     },
     "network": {
-        "format-wifi": "\uf1eb   {signalStrength}%",
+        "format-wifi": "   {signalStrength}%",
         "format-ethernet": "    LAN",
         "format-disconnected": "    Off",
         "tooltip-format": "{essid} ({ipaddr})\nLeft-click: Wi-Fi Menu | Right-click: Advanced",
@@ -78,13 +79,13 @@
             "critical": 15
         },
         "format": "{icon}  {capacity}%",
-        "format-charging": "\uf0e7  {capacity}%",
+        "format-charging": "  {capacity}%",
         "format-icons": [
-            "\uf244",
-            "\uf243",
-            "\uf242",
-            "\uf241",
-            "\uf240"
+            "",
+            "",
+            "",
+            "",
+            ""
         ]
     },
     "tray": {
@@ -92,7 +93,7 @@
         "spacing": 8
     },
     "custom/power": {
-        "format": "\u23fb",
+        "format": "⏻",
         "on-click": "wlogout -b 5",
         "tooltip": false
     }

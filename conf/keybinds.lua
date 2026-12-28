@@ -69,4 +69,7 @@ return function(vars)
   hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
   hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
   hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+  -- Secret workspace 6 — hidden from Waybar, only via Super+Alt+Shift
+  hl.bind(mainMod .. " + ALT + SHIFT + 6", hl.dsp.focus({ workspace = 6 }))
+  hl.bind(mainMod .. " + ALT + SHIFT + M", hl.dsp.window.move({ workspace = 6 }))
 end
