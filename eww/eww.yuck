@@ -7,6 +7,7 @@
 (defpoll hud_moon :interval "3600s" "/home/sage/.config/hypr/scripts/hud-astro.py moon")
 
 (defpoll japan_days :interval "60s" "/home/sage/.config/hypr/scripts/japan-counter.sh")
+(defpoll jp_svg :interval "10s" "/home/sage/.config/hypr/scripts/japan-svg-path.sh")
 (defwindow cal_popup
   :monitor 0
   :geometry (geometry :x "0px" :y "52px" :width "290px" :height "250px" :anchor "top center")
@@ -58,12 +59,14 @@
   :geometry (geometry :x "20px" :y "256px" :width "196px" :height "224px" :anchor "top right")
   :stacking "bg"
   :focusable false
-  (box :class "jp-card" :orientation "v" :space-evenly false :halign "fill" :valign "fill"
-    (box :class "jp-header" :orientation "v" :space-evenly false :halign "center" :valign "center" :spacing 1
-      (label :class "jp-title" :show-truncated false :halign "center" :text "NIHONJIN SOON")
-      (label :class "jp-subtitle" :show-truncated false :halign "center" :text "日本へ • JAPAN"))
-    (box :class "jp-center" :orientation "v" :space-evenly false :halign "center" :valign "center" :vexpand true :spacing 2
-      (label :class "jp-days" :show-truncated false :halign "center" :text japan_days)
-      (label :class "jp-days-label" :show-truncated false :halign "center" :text "DAYS REMAINING"))
-    (box :class "jp-footer" :orientation "h" :space-evenly false :halign "center" :valign "end"
-      (label :class "jp-footer-txt" :show-truncated false :halign "center" :text "COMING SOON"))))
+  (overlay :class "jp-card"
+    (image :class "jp-bg-img" :path jp_svg :image-width 196 :image-height 224)
+    (box :class "jp-content" :orientation "v" :space-evenly false :halign "fill" :valign "fill"
+      (box :class "jp-header" :orientation "v" :space-evenly false :halign "center" :valign "center" :spacing 1
+        (label :class "jp-title" :show-truncated false :halign "center" :text "NIHONJIN SOON")
+        (label :class "jp-subtitle" :show-truncated false :halign "center" :text "日本へ • JAPAN"))
+      (box :class "jp-center" :orientation "v" :space-evenly false :halign "center" :valign "center" :vexpand true :spacing 2
+        (label :class "jp-days" :show-truncated false :halign "center" :text japan_days)
+        (label :class "jp-days-label" :show-truncated false :halign "center" :text "DAYS REMAINING"))
+      (box :class "jp-footer" :orientation "h" :space-evenly false :halign "center" :valign "end"
+        (label :class "jp-footer-txt" :show-truncated false :halign "center" :text "COMING SOON")))))
