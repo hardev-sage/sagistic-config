@@ -74,7 +74,7 @@
 
 (defwindow anki_heatmap
   :monitor 0
-  :geometry (geometry :x "24px" :y "468px" :width "480px" :height "134px" :anchor "top left")
+  :geometry (geometry :x "24px" :y "462px" :width "552px" :height "108px" :anchor "top left")
   :stacking "bg"
   :focusable false
-  (image :class "anki-img" :path anki_svg :image-width 480 :image-height 134))
+  (image :class "anki-img" :path anki_svg :image-width 552 :image-height 108))
