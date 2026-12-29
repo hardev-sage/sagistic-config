@@ -161,19 +161,32 @@ button.hud-step.s2:hover { margin-left: 32px; }
 button.hud-step.s3:hover { margin-left: 50px; }
 button.hud-step.s4:hover { margin-left: 68px; }
 
-/* --- Japan Day Counter --- */
+/* --- Japan Day Counter (2D Calendar + Stopwatch Badge) --- */
+.japan-row {
+  margin-top: 0px;
+}
 .japan-counter-box {
-  background-color: rgba($surface, 0.78);
+  background-color: rgba($surface, 0.80);
   border: 1.5px solid rgba($primary, 0.55);
   border-right: 4px solid $primary;
-  border-radius: 10px 0px 10px 0px;
-  padding: 6px 14px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  border-radius: 12px 0px 12px 0px;
+  padding: 5px 14px 5px 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.japan-badge-img {
+  background-color: transparent;
+}
+.japan-title {
+  color: $primary;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 .japan-counter-label {
-  color: $primary;
-  font-size: 12px;
+  color: $on_surface;
+  font-size: 13px;
   font-weight: 900;
-  letter-spacing: 1.2px;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  letter-spacing: 1.0px;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
 }
