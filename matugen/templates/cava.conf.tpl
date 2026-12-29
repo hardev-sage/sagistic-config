@@ -12,7 +12,7 @@ source = auto
 method = ncurses
 
 [color]
-background = default
+background = '{{ colors.surface.default.hex }}'
 foreground = '{{ colors.primary.default.hex }}'
 gradient = 1
 horizontal_gradient = true
