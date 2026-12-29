@@ -22,7 +22,7 @@ if not db and (home / ".local/share/Anki2").exists():
 daily = {}
 if db:
     try:
-        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=2)
+        con = sqlite3.connect("file:%s?mode=ro" % db, uri=True, timeout=2)
         cur = con.cursor()
         rows = cur.execute(
             "SELECT date(id/1000, 'unixepoch', 'localtime') AS d, COUNT(*) "
@@ -66,11 +66,7 @@ if theme_file.exists():
                 if m:
                     palette[k] = "#" + m.group(1)
 
-# 463 days total ending today (Dec 29, 2026 -> start Dec 27, 2026 is 3 days ago? Wait:
-# 3 lit days (Dec 27,28,29) + 460 future days = 463 days journey.
-# Layout: 463 cells = 3 past/lit at rightmost columns + 460 future? 
-# In GitHub style ending today: today is rightmost; the 3 lit days are last 3 cells on right.
-# We draw 463 days ending today so last 3 days are lit on right.
+# 463 days total ending today: last 3 days are already lit (Dec 27, 28, 29)
 days_total = 463
 start_day = today - datetime.timedelta(days=days_total - 1)
 
@@ -94,11 +90,12 @@ else:
         need_write = True
 
 if need_write:
-    W, H = 552, 108
-    gx0, gy0 = 28.0, 20.0
-    step = 7.7
-    cell = 6.0
-    cols = 67  # 67*7 = 469 >= 463
+    W, H = 560, 118
+    gx0, gy0 = 28.0, 22.0
+    step_x = 7.6
+    step_y = 7.6
+    cw = 6.0
+    ch = 6.0
 
     cells = []
     month_marks = []
@@ -108,8 +105,8 @@ if need_write:
         day = start_day + datetime.timedelta(days=idx)
         c_idx = idx // 7
         r_idx = idx % 7
-        x = gx0 + c_idx * step
-        y = gy0 + r_idx * step
+        x = gx0 + c_idx * step_x
+        y = gy0 + r_idx * step_y
         c = daily.get(day.isoformat(), 0)
 
         if c == 0:
@@ -118,29 +115,27 @@ if need_write:
             stroke = ""
         elif c <= 10:
             fill = palette["primary"]
-            op = "0.55"
+            op = "0.60"
             stroke = ""
         elif c <= 25:
             fill = palette["primary"]
-            op = "0.85"
-            stroke = f'stroke="{palette["on_surface"]}" stroke-opacity="0.35" stroke-width="0.6"'
+            op = "0.88"
+            stroke = 'stroke="%s" stroke-opacity="0.35" stroke-width="0.6"' % palette["on_surface"]
         elif c <= 45:
             fill = palette["secondary"]
-            op = "0.95"
-            stroke = f'stroke="{palette["on_surface"]}" stroke-opacity="0.45" stroke-width="0.6"'
+            op = "0.96"
+            stroke = 'stroke="%s" stroke-opacity="0.45" stroke-width="0.6"' % palette["on_surface"]
         else:
             fill = palette["tertiary"]
             op = "1.0"
-            stroke = f'stroke="{palette["on_surface"]}" stroke-opacity="0.55" stroke-width="0.7"'
+            stroke = 'stroke="%s" stroke-opacity="0.65" stroke-width="0.7"' % palette["on_surface"]
 
         if day == today:
             stroke = 'stroke="#ffffff" stroke-opacity="0.95" stroke-width="1.2"'
-            if c == 0:
-                op = "0.35"
 
         cells.append(
-            '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.6" fill="%s" fill-opacity="%s" %s/>'
-            % (x, y, cell, cell, fill, op, stroke)
+            '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.5" fill="%s" fill-opacity="%s" %s/>'
+            % (x, y, cw, ch, fill, op, stroke)
         )
 
         if idx == 0 or day.day == 1:
@@ -152,22 +147,22 @@ if need_write:
     filtered = []
     last_x = -999
     for x, m in month_marks:
-        if x - last_x >= 26:
+        if x - last_x >= 30:
             filtered.append((x, m))
             last_x = x
 
     m_texts = []
     for x, m in filtered:
         m_texts.append(
-            '<text x="%.1f" y="13" fill="%s" fill-opacity="0.82" font-family="Maple Mono NF, monospace" font-size="8.5" font-weight="800">%s</text>'
+            '<text x="%.1f" y="14" fill="%s" fill-opacity="0.82" font-family="Maple Mono NF, monospace" font-size="8.2" font-weight="800">%s</text>'
             % (x, palette["on_surface"], m)
         )
 
     wk_texts = []
     for r_idx, wlabel in [(1, "Mon"), (3, "Wed"), (5, "Fri")]:
-        y = gy0 + r_idx * step + cell - 1.0
+        y = gy0 + r_idx * step_y + ch - 0.8
         wk_texts.append(
-            '<text x="6" y="%.1f" fill="%s" fill-opacity="0.65" font-family="Maple Mono NF, monospace" font-size="7.8" font-weight="700">%s</text>'
+            '<text x="6" y="%.1f" fill="%s" fill-opacity="0.65" font-family="Maple Mono NF, monospace" font-size="7.6" font-weight="700">%s</text>'
             % (y, palette["on_surface"], wlabel)
         )
 
@@ -175,28 +170,28 @@ if need_write:
     summary_txt = "%d DAYS  •  %d LIT  •  TODAY %d  •  %dD STREAK" % (days_total, lit_count, today_count, streak)
 
     legend = []
-    ly = 89.0
-    lx = 390.0
+    ly = 96.0
+    lx = 405.0
     legend.append(
         '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.78" font-family="Maple Mono NF, monospace" font-size="8.2" font-weight="800">Less</text>'
-        % (lx, ly + 6.2, palette["on_surface"])
+        % (lx, ly + 6.0, palette["on_surface"])
     )
     levels = [
         (palette["outline"], "0.18"),
-        (palette["primary"], "0.55"),
-        (palette["primary"], "0.85"),
-        (palette["secondary"], "0.95"),
+        (palette["primary"], "0.60"),
+        (palette["primary"], "0.88"),
+        (palette["secondary"], "0.96"),
         (palette["tertiary"], "1.0"),
     ]
     for i, (f, o) in enumerate(levels):
-        sx = lx + 26 + i * (cell + 2.6)
+        sx = lx + 26 + i * (cw + 2.2)
         legend.append(
-            '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.6" fill="%s" fill-opacity="%s"/>'
-            % (sx, ly, cell, cell, f, o)
+            '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.5" fill="%s" fill-opacity="%s"/>'
+            % (sx, ly, cw, ch, f, o)
         )
     legend.append(
         '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.78" font-family="Maple Mono NF, monospace" font-size="8.2" font-weight="800">More</text>'
-        % (lx + 26 + 5 * (cell + 2.6) + 2, ly + 6.2, palette["on_surface"])
+        % (lx + 26 + 5 * (cw + 2.2) + 2, ly + 6.0, palette["on_surface"])
     )
 
     svg = (
@@ -204,16 +199,16 @@ if need_write:
         '<defs><linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">'
         '<stop offset="0%%" stop-color="%s"/><stop offset="100%%" stop-color="%s"/>'
         '</linearGradient></defs>'
-        '<rect x="1.5" y="1.5" width="%d" height="%d" rx="12" fill="%s" fill-opacity="0.70" stroke="%s" stroke-opacity="0.48" stroke-width="1.5"/>'
-        '<rect x="1.5" y="16" width="3.5" height="%d" rx="1.8" fill="url(#acc)" fill-opacity="0.90"/>'
+        '<rect x="1.5" y="1.5" width="%d" height="%d" rx="12" fill="%s" fill-opacity="0.72" stroke="%s" stroke-opacity="0.48" stroke-width="1.5"/>'
+        '<rect x="1.5" y="18" width="3.5" height="%d" rx="1.8" fill="url(#acc)" fill-opacity="0.92"/>'
         '%s%s%s'
-        '<text x="28" y="94" fill="%s" font-family="Maple Mono NF, monospace" font-size="8.8" font-weight="800">%s</text>'
+        '<text x="28" y="103" fill="%s" font-family="Maple Mono NF, monospace" font-size="8.6" font-weight="800">%s</text>'
         '%s'
         '</svg>'
     ) % (
         W, H, W, H,
         palette["primary"], palette["secondary"],
-        W - 3, H - 3, palette["surface"], palette["primary"], H - 32,
+        W - 3, H - 3, palette["surface"], palette["primary"], H - 36,
         "".join(m_texts), "".join(wk_texts), "".join(cells),
         palette["on_surface"], summary_txt,
         "".join(legend)
