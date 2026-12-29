@@ -216,3 +216,27 @@ button.hud-step.s4:hover { margin-left: 68px; }
   font-weight: 900;
   letter-spacing: 1.2px;
 }
+
+/* --- Anki Review Heatmap (Below Staircase) --- */
+.anki-card {
+  background-color: transparent;
+  padding: 0px;
+}
+.anki-right {
+  min-width: 185px;
+  padding: 14px 16px 18px 0px;
+}
+.anki-title {
+  color: $primary;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+.anki-summary {
+  color: $on_surface;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
