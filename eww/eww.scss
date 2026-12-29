@@ -161,32 +161,61 @@ button.hud-step.s2:hover { margin-left: 32px; }
 button.hud-step.s3:hover { margin-left: 50px; }
 button.hud-step.s4:hover { margin-left: 68px; }
 
-/* --- Japan Day Counter (2D Calendar + Stopwatch Badge) --- */
-.japan-row {
-  margin-top: 0px;
-}
-.japan-counter-box {
-  background-color: rgba($surface, 0.80);
-  border: 1.5px solid rgba($primary, 0.55);
-  border-right: 4px solid $primary;
-  border-radius: 12px 0px 12px 0px;
-  padding: 5px 14px 5px 10px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-}
-.japan-badge-img {
+/* --- Japan Day Counter (Vertical Calendar Card) --- */
+.jp-card {
+  background-image: url("file:///home/sage/.cache/sagistic-japan-cal.svg");
+  background-size: 196px 224px;
+  background-repeat: no-repeat;
+  background-position: center;
   background-color: transparent;
+  padding: 16px 10px 18px 10px;
 }
-.japan-title {
+.jp-header {
+  min-height: 48px;
+  padding-top: 2px;
+}
+.jp-title {
+  color: $surface;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1.1px;
+}
+.jp-subtitle {
+  color: $surface;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  opacity: 0.88;
+}
+.jp-center {
+  margin-top: 8px;
+  min-height: 84px;
+}
+.jp-days {
+  color: #ffffff;
+  font-size: 46px;
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+}
+.jp-days-label {
   color: $primary;
   font-size: 9.5px;
   font-weight: 900;
   letter-spacing: 1.4px;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
 }
-.japan-counter-label {
-  color: $on_surface;
-  font-size: 13px;
+.jp-footer {
+  margin-top: 2px;
+  padding-bottom: 2px;
+}
+.jp-footer-txt {
+  background-color: rgba($surface, 0.85);
+  border: 1px solid rgba($primary, 0.6);
+  border-radius: 6px;
+  padding: 2px 10px;
+  color: $primary;
+  font-size: 9.5px;
   font-weight: 900;
-  letter-spacing: 1.0px;
-  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
+  letter-spacing: 1.2px;
 }
