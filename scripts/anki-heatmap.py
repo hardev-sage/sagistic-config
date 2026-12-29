@@ -8,7 +8,6 @@ cache_dir = home / ".cache"
 path_file = cache_dir / "sagistic-anki-heatmap.path"
 
 force = "--force" in sys.argv
-mode_summary = "--summary" in sys.argv
 
 db_candidates = [
     home / ".local/share/Anki2/User 1/collection.anki2",
@@ -34,7 +33,7 @@ if db:
                 daily[d] = int(c)
         con.close()
     except Exception as e:
-        sys.stderr.write(f"anki-heatmap sqlite error: {e}\n")
+        sys.stderr.write("sqlite error: %s\n" % e)
 
 today = datetime.date.today()
 total_reviews = sum(daily.values())
@@ -46,14 +45,6 @@ while daily.get(cur_day.isoformat(), 0) > 0:
     cur_day -= datetime.timedelta(days=1)
 
 today_count = daily.get(today.isoformat(), 0)
-
-if mode_summary:
-    parts = ["463 DAYS", f"TODAY {today_count}"]
-    if streak > 0:
-        parts.append(f"{streak}D ACTIVE")
-    parts.append(f"{total_reviews} TOTAL")
-    print("  •  ".join(parts))
-    sys.exit(0)
 
 palette = {
     "primary": "#d6c2ff",
@@ -75,27 +66,22 @@ if theme_file.exists():
                 if m:
                     palette[k] = "#" + m.group(1)
 
-# 463 total days: 3 days already lit (27,28,29 Dec) + 460 days to Japan
-weeks = 66
-# grid_start chosen so 463 days end at today (or end column includes 463 days)
-# 66 weeks * 7 = 462, plus 1 = 463 days
-start_day = today - datetime.timedelta(days=462)
+# 463 days total ending today (Dec 29, 2026 -> start Dec 27, 2026 is 3 days ago? Wait:
+# 3 lit days (Dec 27,28,29) + 460 future days = 463 days journey.
+# Layout: 463 cells = 3 past/lit at rightmost columns + 460 future? 
+# In GitHub style ending today: today is rightmost; the 3 lit days are last 3 cells on right.
+# We draw 463 days ending today so last 3 days are lit on right.
+days_total = 463
+start_day = today - datetime.timedelta(days=days_total - 1)
 
-# Gather all 463 days
-days_list = [start_day + datetime.timedelta(days=i) for i in range(463)]
-lit_days = [d for d in days_list if daily.get(d.isoformat(), 0) > 0]
-
-sig_data = json.dumps(
-    {
-        "today": today.isoformat(),
-        "start": start_day.isoformat(),
-        "daily": {k: daily[k] for k in sorted(daily) if k >= start_day.isoformat()},
-        "palette": palette,
-    },
-    sort_keys=True,
-)
+sig_data = json.dumps({
+    "today": today.isoformat(),
+    "start": start_day.isoformat(),
+    "daily": {k: daily[k] for k in sorted(daily) if k >= start_day.isoformat()},
+    "palette": palette,
+}, sort_keys=True)
 sig = hashlib.sha1(sig_data.encode()).hexdigest()[:10]
-svg_path = cache_dir / f"sagistic-anki-heatmap-{sig}.svg"
+svg_path = cache_dir / ("sagistic-anki-heatmap-%s.svg" % sig)
 
 need_write = force
 if not svg_path.exists() or not path_file.exists():
@@ -108,144 +94,129 @@ else:
         need_write = True
 
 if need_write:
-    W, H = 480, 134
-    # Grid: 66 columns x 7 rows = 462 + 1 extra cell in 67th col (463rd day)
-    cols = 67
-    rows = 7
-    gx0, gy0 = 28.0, 21.0
-    step_x = 6.45
-    step_y = 9.25
-    cw, ch = 5.4, 6.8
+    W, H = 552, 108
+    gx0, gy0 = 28.0, 20.0
+    step = 7.7
+    cell = 6.0
+    cols = 67  # 67*7 = 469 >= 463
 
     cells = []
     month_marks = []
     last_m = None
 
-    for idx, day in enumerate(days_list):
+    for idx in range(days_total):
+        day = start_day + datetime.timedelta(days=idx)
         c_idx = idx // 7
         r_idx = idx % 7
-        x = gx0 + c_idx * step_x
-        y = gy0 + r_idx * step_y
+        x = gx0 + c_idx * step
+        y = gy0 + r_idx * step
         c = daily.get(day.isoformat(), 0)
 
         if c == 0:
             fill = palette["outline"]
-            op = "0.22"
+            op = "0.18"
+            stroke = ""
         elif c <= 10:
             fill = palette["primary"]
-            op = "0.48"
+            op = "0.55"
+            stroke = ""
         elif c <= 25:
             fill = palette["primary"]
-            op = "0.74"
+            op = "0.85"
+            stroke = f'stroke="{palette["on_surface"]}" stroke-opacity="0.35" stroke-width="0.6"'
         elif c <= 45:
             fill = palette["secondary"]
-            op = "0.92"
+            op = "0.95"
+            stroke = f'stroke="{palette["on_surface"]}" stroke-opacity="0.45" stroke-width="0.6"'
         else:
             fill = palette["tertiary"]
             op = "1.0"
+            stroke = f'stroke="{palette["on_surface"]}" stroke-opacity="0.55" stroke-width="0.7"'
 
-        is_today = (day == today)
-        is_lit = c > 0
-
-        stroke = ""
-        if is_today:
+        if day == today:
             stroke = 'stroke="#ffffff" stroke-opacity="0.95" stroke-width="1.2"'
-        elif is_lit:
-            stroke = f'stroke="{palette["primary"]}" stroke-opacity="0.85" stroke-width="0.8"'
+            if c == 0:
+                op = "0.35"
 
         cells.append(
-            f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="1.5" '
-            f'fill="{fill}" fill-opacity="{op}" {stroke}/>'
+            '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.6" fill="%s" fill-opacity="%s" %s/>'
+            % (x, y, cell, cell, fill, op, stroke)
         )
 
-        # month label on first day of month or first column of month
-        if day.day == 1 or (idx == 0 and day.day <= 7):
+        if idx == 0 or day.day == 1:
             m = day.strftime("%b")
-            if m != last_m and c_idx >= 1:
+            if m != last_m:
                 month_marks.append((x, m))
                 last_m = m
 
-    # Keep month labels spaced at least 3 cols apart
-    filtered_marks = []
-    last_x = -100
+    filtered = []
+    last_x = -999
     for x, m in month_marks:
-        if x - last_x >= 22:
-            filtered_marks.append((x, m))
+        if x - last_x >= 26:
+            filtered.append((x, m))
             last_x = x
 
     m_texts = []
-    for x, m in filtered_marks:
+    for x, m in filtered:
         m_texts.append(
-            f'<text x="{x:.1f}" y="15" fill="{palette["on_surface"]}" fill-opacity="0.80" '
-            f'font-family="Maple Mono NF, monospace" font-size="8.2" font-weight="800">{m}</text>'
+            '<text x="%.1f" y="13" fill="%s" fill-opacity="0.82" font-family="Maple Mono NF, monospace" font-size="8.5" font-weight="800">%s</text>'
+            % (x, palette["on_surface"], m)
         )
 
-    # Weekday labels Mon, Wed, Fri
     wk_texts = []
     for r_idx, wlabel in [(1, "Mon"), (3, "Wed"), (5, "Fri")]:
-        y = gy0 + r_idx * step_y + ch - 1.2
+        y = gy0 + r_idx * step + cell - 1.0
         wk_texts.append(
-            f'<text x="5" y="{y:.1f}" fill="{palette["on_surface"]}" fill-opacity="0.65" '
-            f'font-family="Maple Mono NF, monospace" font-size="7.6" font-weight="700">{wlabel}</text>'
+            '<text x="6" y="%.1f" fill="%s" fill-opacity="0.65" font-family="Maple Mono NF, monospace" font-size="7.8" font-weight="700">%s</text>'
+            % (y, palette["on_surface"], wlabel)
         )
 
-    # Footer: left summary
-    parts = ["463D", f"TODAY {today_count}"]
-    if streak > 0:
-        parts.append(f"{streak}D ACTIVE")
-    parts.append(f"{total_reviews} TOTAL")
-    summary_txt = "  •  ".join(parts)
+    lit_count = sum(1 for d in daily if d >= start_day.isoformat() and daily.get(d, 0) > 0)
+    summary_txt = "%d DAYS  •  %d LIT  •  TODAY %d  •  %dD STREAK" % (days_total, lit_count, today_count, streak)
 
-    # Legend bottom-right: Less [5] More (fits comfortably inside 480)
     legend = []
-    ly = 119.0
-    lx = 318.0
+    ly = 89.0
+    lx = 390.0
     legend.append(
-        f'<text x="{lx}" y="{ly+6.5}" fill="{palette["on_surface"]}" fill-opacity="0.78" '
-        f'font-family="Maple Mono NF, monospace" font-size="7.8" font-weight="800">Less</text>'
+        '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.78" font-family="Maple Mono NF, monospace" font-size="8.2" font-weight="800">Less</text>'
+        % (lx, ly + 6.2, palette["on_surface"])
     )
     levels = [
-        (palette["outline"], "0.22"),
-        (palette["primary"], "0.48"),
-        (palette["primary"], "0.74"),
-        (palette["secondary"], "0.92"),
+        (palette["outline"], "0.18"),
+        (palette["primary"], "0.55"),
+        (palette["primary"], "0.85"),
+        (palette["secondary"], "0.95"),
         (palette["tertiary"], "1.0"),
     ]
     for i, (f, o) in enumerate(levels):
-        sx = lx + 25 + i * (cw + 2.0)
+        sx = lx + 26 + i * (cell + 2.6)
         legend.append(
-            f'<rect x="{sx:.1f}" y="{ly:.1f}" width="{cw:.1f}" height="6.8" rx="1.5" '
-            f'fill="{f}" fill-opacity="{o}"/>'
+            '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.6" fill="%s" fill-opacity="%s"/>'
+            % (sx, ly, cell, cell, f, o)
         )
     legend.append(
-        f'<text x="{lx + 25 + 5*(cw+2.0) + 2:.1f}" y="{ly+6.5}" fill="{palette["on_surface"]}" fill-opacity="0.78" '
-        f'font-family="Maple Mono NF, monospace" font-size="7.8" font-weight="800">More</text>'
+        '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.78" font-family="Maple Mono NF, monospace" font-size="8.2" font-weight="800">More</text>'
+        % (lx + 26 + 5 * (cell + 2.6) + 2, ly + 6.2, palette["on_surface"])
     )
 
-    # Highlight bracket around last 3 lit days on right edge
-    right_x = gx0 + 66 * step_x + cw + 4
-
     svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
-        '<defs>'
-        '<linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">'
-        f'<stop offset="0%" stop-color="{palette["primary"]}"/>'
-        f'<stop offset="100%" stop-color="{palette["tertiary"]}"/>'
-        '</linearGradient>'
-        '</defs>'
-        f'<rect x="1.5" y="1.5" width="{W-3}" height="{H-3}" rx="12" '
-        f'fill="{palette["surface"]}" fill-opacity="0.66" '
-        f'stroke="{palette["primary"]}" stroke-opacity="0.50" stroke-width="1.5"/>'
-        f'<rect x="1.5" y="18" width="3.5" height="{H-36}" rx="1.8" fill="url(#acc)" fill-opacity="0.92"/>'
-        f'{"".join(m_texts)}'
-        f'{"".join(wk_texts)}'
-        f'{"".join(cells)}'
-        f'<text x="28" y="121" fill="{palette["primary"]}" '
-        f'font-family="Maple Mono NF, monospace" font-size="8.4" font-weight="900" letter-spacing="1.0">◈ ANKI // REVIEWS</text>'
-        f'<text x="28" y="131" fill="{palette["on_surface"]}" '
-        f'font-family="Maple Mono NF, monospace" font-size="8.2" font-weight="800">{summary_txt}</text>'
-        f'{"".join(legend)}'
+        '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">'
+        '<defs><linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">'
+        '<stop offset="0%%" stop-color="%s"/><stop offset="100%%" stop-color="%s"/>'
+        '</linearGradient></defs>'
+        '<rect x="1.5" y="1.5" width="%d" height="%d" rx="12" fill="%s" fill-opacity="0.70" stroke="%s" stroke-opacity="0.48" stroke-width="1.5"/>'
+        '<rect x="1.5" y="16" width="3.5" height="%d" rx="1.8" fill="url(#acc)" fill-opacity="0.90"/>'
+        '%s%s%s'
+        '<text x="28" y="94" fill="%s" font-family="Maple Mono NF, monospace" font-size="8.8" font-weight="800">%s</text>'
+        '%s'
         '</svg>'
+    ) % (
+        W, H, W, H,
+        palette["primary"], palette["secondary"],
+        W - 3, H - 3, palette["surface"], palette["primary"], H - 32,
+        "".join(m_texts), "".join(wk_texts), "".join(cells),
+        palette["on_surface"], summary_txt,
+        "".join(legend)
     )
 
     cache_dir.mkdir(parents=True, exist_ok=True)
