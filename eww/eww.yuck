@@ -8,7 +8,7 @@
 
 (defpoll japan_days :interval "60s" "/home/sage/.config/hypr/scripts/japan-counter.sh")
 (defpoll jp_svg :interval "10s" "/home/sage/.config/hypr/scripts/japan-svg-path.sh")
-(defpoll anki_svg :interval "300s" "/home/sage/.config/hypr/scripts/anki-svg-path.sh")
+(defpoll anki_svg :interval "30s" "/home/sage/.config/hypr/scripts/anki-svg-path.sh")
 (defwindow cal_popup
   :monitor 0
   :geometry (geometry :x "0px" :y "52px" :width "290px" :height "250px" :anchor "top center")
@@ -74,7 +74,8 @@
 
 (defwindow anki_heatmap
   :monitor 0
-  :geometry (geometry :x "28px" :y "452px" :width "560px" :height "118px" :anchor "top left")
+  :geometry (geometry :x "28px" :y "484px" :width "560px" :height "118px" :anchor "top left")
   :stacking "bg"
   :focusable false
-  (image :class "anki-img" :path anki_svg :image-width 560 :image-height 118))
+  (box :class "anki-card"
+       :style "background-image: url('file://${anki_svg}'); background-size: 560px 118px; background-repeat: no-repeat; background-position: center; background-color: transparent;"))

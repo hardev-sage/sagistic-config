@@ -22,7 +22,9 @@ if not db and (home / ".local/share/Anki2").exists():
 daily = {}
 if db:
     try:
-        con = sqlite3.connect("file:%s?mode=ro" % db, uri=True, timeout=2)
+        import urllib.parse
+        db_uri = "file:%s?mode=ro" % urllib.parse.quote(str(db))
+        con = sqlite3.connect(db_uri, uri=True, timeout=2)
         cur = con.cursor()
         rows = cur.execute(
             "SELECT date(id/1000, 'unixepoch', 'localtime') AS d, COUNT(*) "
@@ -66,7 +68,6 @@ if theme_file.exists():
                 if m:
                     palette[k] = "#" + m.group(1)
 
-# 463 days total ending today: last 3 days are already lit (Dec 27, 28, 29)
 days_total = 463
 start_day = today - datetime.timedelta(days=days_total - 1)
 
