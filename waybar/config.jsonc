@@ -112,7 +112,7 @@
     "custom/caffeine": {
         "exec": "/home/sage/.config/hypr/scripts/caffeine.sh status",
         "interval": 0,
-        "signal": 8,
+        "exec-on-event": true,
         "hide-empty-text": true,
         "tooltip": false,
         "on-click": "/home/sage/.config/hypr/scripts/caffeine.sh toggle"
