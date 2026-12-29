@@ -4,6 +4,7 @@
 (defpoll hud_day :interval "60s" "/home/sage/.config/hypr/scripts/hud-astro.py day")
 (defpoll hud_weather :interval "900s" "/home/sage/.config/hypr/scripts/hud-astro.py weather")
 (defpoll hud_phase :interval "60s" "/home/sage/.config/hypr/scripts/hud-astro.py phase")
+(defpoll japan_days :interval "300s" "/home/sage/.config/hypr/scripts/japan-counter.sh")
 (defpoll hud_moon :interval "3600s" "/home/sage/.config/hypr/scripts/hud-astro.py moon")
 
 (defwindow cal_popup
@@ -51,3 +52,11 @@
       (label :halign "start" :show-truncated false :text "◢   SIMPMUSIC"))
     (button :class "hud-step s4" :onclick "/home/sage/.config/hypr/scripts/hud-launch.sh signal"
       (label :halign "start" :show-truncated false :text "◢   SIGNAL"))))
+
+(defwindow japan_counter
+  :monitor 0
+  :geometry (geometry :x "20px" :y "255px" :width "330px" :height "42px" :anchor "top right")
+  :stacking "bg"
+  :focusable false
+  (box :class "japan-counter-box" :orientation "h" :halign "end" :valign "center" :spacing 8
+    (label :class "japan-counter-label" :halign "end" :text japan_days)))
