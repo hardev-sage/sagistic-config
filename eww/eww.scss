@@ -161,17 +161,19 @@ button.hud-step.s2:hover { margin-left: 32px; }
 button.hud-step.s3:hover { margin-left: 50px; }
 button.hud-step.s4:hover { margin-left: 68px; }
 
-/* --- Japan Day Counter (Translucent Vertical Calendar Card) --- */
+/* --- Japan Day Counter (Translucent Overlay Calendar Card) --- */
 .jp-card {
-  background-image: url("file:///home/sage/.cache/sagistic-japan-cal.svg");
-  background-size: 196px 224px;
-  background-repeat: no-repeat;
-  background-position: center;
   background-color: transparent;
-  padding: 13px 12px 15px 12px;
+  padding: 0px;
+}
+.jp-bg-img {
+  background-color: transparent;
+}
+.jp-content {
+  padding: 15px 12px 20px 12px;
 }
 .jp-header {
-  min-height: 45px;
+  min-height: 42px;
   padding-top: 1px;
 }
 .jp-title {
@@ -205,7 +207,7 @@ button.hud-step.s4:hover { margin-left: 68px; }
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
 }
 .jp-footer {
-  padding-bottom: 8px;
+  padding-bottom: 2px;
 }
 .jp-footer-txt {
   background-color: rgba($surface, 0.78);
