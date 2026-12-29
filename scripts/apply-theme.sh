@@ -67,6 +67,11 @@ if command -v matugen >/dev/null 2>&1; then
   fi
 fi
 
+pkill -USR1 -x cava 2>/dev/null || true
+if pgrep -x dunst >/dev/null 2>&1; then
+  pkill -x dunst 2>/dev/null || true
+  setsid -f dunst >/dev/null 2>&1 || true
+fi
 hyprctl reload >/dev/null 2>&1 || true
 pgrep -x waybar >/dev/null 2>&1 && pkill -SIGUSR2 -x waybar >/dev/null 2>&1 || true
 
