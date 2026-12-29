@@ -1,0 +1,22 @@
+[general]
+framerate = 60
+sensitivity = 100
+bars = 0
+
+[input]
+method = pulse
+source = auto
+
+[output]
+method = ncurses
+data_format = ascii
+ascii_max_range = 7
+
+[color]
+background = '#1a1a1a'
+foreground = '#d6c2ff'
+gradient = 1
+gradient_color_1 = '#d6c2ff'
+gradient_color_2 = '#d6c2ff'
+gradient_color_3 = '#d6c2ff'
+gradient_color_4 = '#d6c2ff'

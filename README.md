@@ -485,3 +485,11 @@ Expected: `config ok`, no config errors, `rofi ok`, all daemons running.
 ## 📜 License
 
 Personal config repository. Use, fork, and adapt freely; no warranty. If you redistribute, keep the credit line and test on your own hardware first.
+
+
+## Terminal Audio Streaming & Cava
+
+- Stream terminal audio: `~/sagistic\ config/scripts/stream-audio.sh "https://youtube.com/watch?v=..."`
+  Uses `mpv --no-video --vo=null` + `yt-dlp`, no ads, no video window.
+- Keybind `Super + Shift + Y`: Rofi URL prompt (or clipboard URL) → streams on WS4 silent.
+- Cava staged at `~/sagistic config/cava` (`~/.config/cava` symlink), Matugen-colored.

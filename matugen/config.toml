@@ -20,3 +20,8 @@ output_path = '/home/sage/sagistic config/rofi/colors.rasi'
 [templates.hyprlock]
 input_path = '/home/sage/sagistic config/matugen/templates/hyprlock.conf.tpl'
 output_path = '/home/sage/sagistic config/hyprlock.conf'
+
+
+[templates.cava]
+input_path = '/home/sage/sagistic config/matugen/templates/cava.conf.tpl'
+output_path = '/home/sage/sagistic config/cava/config'
