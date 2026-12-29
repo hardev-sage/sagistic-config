@@ -77,5 +77,4 @@ return function(vars)
   -- Wave 1
   hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("bash /home/sage/.config/hypr/scripts/keybinds-help.sh"))
   hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("bash /home/sage/.config/hypr/scripts/screenshot-region.sh"))
-  hl.bind(mainMod .. " + SHIFT + I", hl.dsp.exec_cmd("bash /home/sage/.config/hypr/scripts/caffeine.sh toggle"))
 end

@@ -19,7 +19,6 @@
         "network",
         "custom/sys",
         "battery",
-        "custom/caffeine",
         "tray",
         "custom/power"
     ],
@@ -108,13 +107,5 @@
         "exec": "/home/sage/.config/hypr/scripts/sysstat.sh",
         "interval": 3,
         "tooltip": false
-    },
-    "custom/caffeine": {
-        "exec": "/home/sage/.config/hypr/scripts/caffeine.sh status",
-        "interval": 0,
-        "signal": 8,
-        "hide-empty-text": true,
-        "tooltip": false,
-        "on-click": "/home/sage/.config/hypr/scripts/caffeine.sh toggle"
     }
 }

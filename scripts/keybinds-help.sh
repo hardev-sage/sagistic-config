@@ -15,7 +15,6 @@ rofi -dmenu -i -p "Keybinds" -markup-rows -width 62 <<'EOF'
 <b>Super + Shift + W</b>  Waypaper
 <b>Super + Shift + V</b>  Clipboard history
 <b>Super + S</b>          Scratchpad
-<b>Super + Shift + I</b>  Caffeine (idle inhibit)
 <b>Alt + Super + F</b>    Wlogout power menu
 <b>Super + /</b>          This cheatsheet
 EOF
