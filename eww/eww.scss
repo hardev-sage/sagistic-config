@@ -217,7 +217,8 @@ button.hud-step.s4:hover { margin-left: 68px; }
   letter-spacing: 1.2px;
 }
 
-/* --- Anki Review Heatmap (GitHub-style card image) --- */
+
+/* --- Anki Review Heatmap (463-day GitHub-style card) --- */
 .anki-img {
   background-color: transparent;
   padding: 0px;
