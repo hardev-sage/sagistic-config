@@ -12,11 +12,11 @@ source = auto
 method = ncurses
 
 [color]
-background = '#1a1a1a'
-foreground = '#d6c2ff'
+background = '#19101b'
+foreground = '#f0b8ff'
 gradient = 1
 horizontal_gradient = true
-gradient_color_1 = '#b9a6ff'
-gradient_color_2 = '#d6c2ff'
-gradient_color_3 = '#cbb8ff'
-gradient_color_4 = '#d6c2ff'
+gradient_color_1 = '#ffc063'
+gradient_color_2 = '#f0b8ff'
+gradient_color_3 = '#f0b8ff'
+gradient_color_4 = '#f0b8ff'

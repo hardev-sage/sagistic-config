@@ -1,8 +1,8 @@
 return {
-  primary = "#b0cdff",
-  secondary = "#baccef",
-  tertiary = "#ffbe8f",
-  surface = "#111318",
-  on_surface = "#fcfbff",
-  outline = "#a0a4b0",
+  primary = "#f0b8ff",
+  secondary = "#f0b8ff",
+  tertiary = "#ffc063",
+  surface = "#19101b",
+  on_surface = "#fffafa",
+  outline = "#b19eb4",
 }
