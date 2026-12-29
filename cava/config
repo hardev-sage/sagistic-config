@@ -12,7 +12,7 @@ source = auto
 method = ncurses
 
 [color]
-background = default
+background = '#1a1a1a'
 foreground = '#d6c2ff'
 gradient = 1
 horizontal_gradient = true
