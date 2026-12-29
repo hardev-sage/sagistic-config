@@ -6,7 +6,6 @@ base = home / "sagistic config"
 theme_file = base / "conf/theme.lua"
 cache_dir = home / ".cache"
 path_file = cache_dir / "sagistic-anki-heatmap.path"
-state_file = cache_dir / "sagistic-anki-heatmap.state"
 
 force = "--force" in sys.argv
 mode_summary = "--summary" in sys.argv
@@ -40,7 +39,6 @@ if db:
 today = datetime.date.today()
 total_reviews = sum(daily.values())
 
-# Streak: consecutive days with >0 reviews ending today (or yesterday if today=0)
 streak = 0
 cur_day = today if daily.get(today.isoformat(), 0) > 0 else today - datetime.timedelta(days=1)
 while daily.get(cur_day.isoformat(), 0) > 0:
@@ -50,10 +48,11 @@ while daily.get(cur_day.isoformat(), 0) > 0:
 today_count = daily.get(today.isoformat(), 0)
 
 if mode_summary:
+    parts = [f"TODAY {today_count}"]
     if streak > 0:
-        print(f"TODAY {today_count}  •  {streak}D STREAK  •  {total_reviews} TOTAL")
-    else:
-        print(f"TODAY {today_count}  •  {total_reviews} TOTAL")
+        parts.append(f"{streak}D STREAK")
+    parts.append(f"{total_reviews} TOTAL")
+    print("  •  ".join(parts))
     sys.exit(0)
 
 palette = {
@@ -76,17 +75,20 @@ if theme_file.exists():
                 if m:
                     palette[k] = "#" + m.group(1)
 
-# 16 weeks x 7 days grid, ending today
-weeks = 16
-days_total = weeks * 7
-start_day = today - datetime.timedelta(days=days_total - 1)
+# 52 full weeks ending on the Sunday of current week (GitHub style)
+weeks = 52
+# Align end to Saturday of current week (so today is in last column)
+days_since_sun = (today.weekday() + 1) % 7  # Python Mon=0..Sun=6 -> Sun offset
+week_start_last = today - datetime.timedelta(days=days_since_sun)
+grid_start = week_start_last - datetime.timedelta(days=(weeks - 1) * 7)
 
-# Build data hash
 sig_data = json.dumps(
     {
         "today": today.isoformat(),
-        "daily": {k: daily[k] for k in sorted(daily) if k >= start_day.isoformat()},
+        "daily": {k: daily[k] for k in sorted(daily) if k >= grid_start.isoformat()},
         "palette": palette,
+        "streak": streak,
+        "total": total_reviews,
     },
     sort_keys=True,
 )
@@ -104,69 +106,132 @@ else:
         need_write = True
 
 if need_write:
+    W, H = 560, 158
+    cell = 7.2
+    gap = 1.8
+    step = cell + gap  # 9.0
+    gx0 = 38.0
+    gy0 = 28.0
+
     cells = []
-    cell_size = 11
-    gap = 3
-    step = cell_size + gap
-    gx0, gy0 = 18, 17
+    month_labels = []
+    last_month = None
 
     for w_idx in range(weeks):
         for d_idx in range(7):
-            day = start_day + datetime.timedelta(days=w_idx * 7 + d_idx)
+            day = grid_start + datetime.timedelta(days=w_idx * 7 + d_idx)
             c = daily.get(day.isoformat(), 0)
             x = gx0 + w_idx * step
             y = gy0 + d_idx * step
 
             if c == 0:
                 fill = palette["outline"]
-                op = "0.22"
+                op = "0.26"
             elif c <= 10:
                 fill = palette["primary"]
-                op = "0.38"
-            elif c <= 30:
+                op = "0.42"
+            elif c <= 25:
                 fill = palette["primary"]
-                op = "0.65"
-            elif c <= 60:
+                op = "0.68"
+            elif c <= 50:
                 fill = palette["secondary"]
-                op = "0.88"
+                op = "0.90"
             else:
                 fill = palette["tertiary"]
                 op = "1.0"
 
             is_today = (day == today)
-            stroke = f'stroke="{palette["primary"]}" stroke-opacity="0.9" stroke-width="1"' if is_today else ''
+            stroke_attr = (
+                f'stroke="#ffffff" stroke-opacity="0.95" stroke-width="1.1"'
+                if is_today else ''
+            )
             cells.append(
-                f'<rect x="{x}" y="{y}" width="{cell_size}" height="{cell_size}" rx="3" '
-                f'fill="{fill}" fill-opacity="{op}" {stroke}/>'
+                f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell:.1f}" height="{cell:.1f}" rx="1.6" '
+                f'fill="{fill}" fill-opacity="{op}" {stroke_attr}/>'
             )
 
-    # Legend dots in bottom right area (5 levels)
-    leg = []
-    leg_x0, leg_y = 274, 108
+        # Month label when first day of this week starts a new month
+        first_day_of_week = grid_start + datetime.timedelta(days=w_idx * 7)
+        mlabel = first_day_of_week.strftime("%b")
+        if mlabel != last_month:
+            # avoid label crowding if less than 2 weeks apart
+            if not month_labels or (w_idx - month_labels[-1][0] >= 2):
+                month_labels.append((w_idx, mlabel))
+                last_month = mlabel
+
+    m_texts = []
+    for w_idx, mlabel in month_labels:
+        x = gx0 + w_idx * step
+        m_texts.append(
+            f'<text x="{x:.1f}" y="18" fill="{palette["on_surface"]}" fill-opacity="0.78" '
+            f'font-family="Maple Mono NF, monospace" font-size="9" font-weight="700">{mlabel}</text>'
+        )
+
+    # Weekday labels: Mon (d=1), Wed (d=3), Fri (d=5)
+    wk_texts = []
+    for d_idx, wlabel in [(1, "Mon"), (3, "Wed"), (5, "Fri")]:
+        y = gy0 + d_idx * step + cell - 1.0
+        wk_texts.append(
+            f'<text x="8" y="{y:.1f}" fill="{palette["on_surface"]}" fill-opacity="0.65" '
+            f'font-family="Maple Mono NF, monospace" font-size="8.5" font-weight="700">{wlabel}</text>'
+        )
+
+    # Legend bottom-right: Less [5 squares] More
+    legend = []
+    ly = 142.0
+    lx = 468.0
+    legend.append(
+        f'<text x="{lx}" y="{ly+7}" fill="{palette["on_surface"]}" fill-opacity="0.75" '
+        f'font-family="Maple Mono NF, monospace" font-size="8.5" font-weight="700">Less</text>'
+    )
     levels = [
-        (palette["outline"], "0.22"),
-        (palette["primary"], "0.38"),
-        (palette["primary"], "0.65"),
-        (palette["secondary"], "0.88"),
+        (palette["outline"], "0.26"),
+        (palette["primary"], "0.42"),
+        (palette["primary"], "0.68"),
+        (palette["secondary"], "0.90"),
         (palette["tertiary"], "1.0"),
     ]
     for i, (f, o) in enumerate(levels):
-        lx = leg_x0 + i * 14
-        leg.append(f'<rect x="{lx}" y="{leg_y}" width="9" height="9" rx="2.2" fill="{f}" fill-opacity="{o}"/>')
+        sx = lx + 26 + i * (cell + 2.2)
+        legend.append(
+            f'<rect x="{sx:.1f}" y="{ly:.1f}" width="{cell:.1f}" height="{cell:.1f}" rx="1.6" '
+            f'fill="{f}" fill-opacity="{o}"/>'
+        )
+    legend.append(
+        f'<text x="{lx + 26 + 5*(cell+2.2) + 3:.1f}" y="{ly+7}" fill="{palette["on_surface"]}" fill-opacity="0.75" '
+        f'font-family="Maple Mono NF, monospace" font-size="8.5" font-weight="700">More</text>'
+    )
+
+    # Bottom-left summary text
+    summary_parts = [f"TODAY {today_count}"]
+    if streak > 0:
+        summary_parts.append(f"{streak}D STREAK")
+    summary_parts.append(f"{total_reviews} TOTAL")
+    summary_txt = "  •  ".join(summary_parts)
 
     svg = (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="460" height="128" viewBox="0 0 460 128">'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
         '<defs>'
         '<linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">'
         f'<stop offset="0%" stop-color="{palette["primary"]}"/>'
         f'<stop offset="100%" stop-color="{palette["secondary"]}"/>'
         '</linearGradient>'
         '</defs>'
-        f'<rect x="1.5" y="1.5" width="457" height="125" rx="14" fill="{palette["surface"]}" fill-opacity="0.74" stroke="{palette["primary"]}" stroke-opacity="0.48" stroke-width="1.5"/>'
-        f'<rect x="1.5" y="18" width="4" height="92" rx="2" fill="url(#acc)" fill-opacity="0.9"/>'
-        f'<line x1="262" y1="16" x2="262" y2="112" stroke="{palette["outline"]}" stroke-opacity="0.35" stroke-width="1"/>'
+        # Card border + translucent surface
+        f'<rect x="1.5" y="1.5" width="{W-3}" height="{H-3}" rx="12" '
+        f'fill="{palette["surface"]}" fill-opacity="0.68" '
+        f'stroke="{palette["primary"]}" stroke-opacity="0.45" stroke-width="1.5"/>'
+        # Left accent bar
+        f'<rect x="1.5" y="16" width="3.5" height="{H-32}" rx="1.8" fill="url(#acc)" fill-opacity="0.9"/>'
+        f'{"".join(m_texts)}'
+        f'{"".join(wk_texts)}'
         f'{"".join(cells)}'
-        f'{"".join(leg)}'
+        # Title bottom-left above summary
+        f'<text x="38" y="132" fill="{palette["primary"]}" '
+        f'font-family="Maple Mono NF, monospace" font-size="9" font-weight="900" letter-spacing="1.0">◈ ANKI // REVIEWS</text>'
+        f'<text x="38" y="146" fill="{palette["on_surface"]}" '
+        f'font-family="Maple Mono NF, monospace" font-size="9.5" font-weight="800">{summary_txt}</text>'
+        f'{"".join(legend)}'
         '</svg>'
     )
 
