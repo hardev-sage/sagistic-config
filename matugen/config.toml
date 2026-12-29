@@ -25,3 +25,7 @@ output_path = '/home/sage/sagistic config/hyprlock.conf'
 [templates.cava]
 input_path = '/home/sage/sagistic config/matugen/templates/cava.conf.tpl'
 output_path = '/home/sage/sagistic config/cava/config'
+
+[templates.fastfetch]
+input_path = '/home/sage/sagistic config/matugen/templates/fastfetch.jsonc.tpl'
+output_path = '/home/sage/sagistic config/fastfetch/config.jsonc'

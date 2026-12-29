@@ -1,0 +1,34 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "data",
+    "source": "/home/sage/sagistic config/fastfetch/logo.txt",
+    "padding": { "top": 1, "left": 1, "right": 2 },
+    "color": {
+      "1": "{{ colors.primary.default.hex }}",
+      "2": "{{ colors.secondary.default.hex }}",
+      "3": "{{ colors.tertiary.default.hex }}"
+    }
+  },
+  "display": {
+    "separator": "  ",
+    "key": { "width": 7 },
+    "color": {
+      "keys": "{{ colors.primary.default.hex }}",
+      "title": "{{ colors.primary.default.hex }}"
+    }
+  },
+  "modules": [
+    "title",
+    { "type": "os", "key": "OS", "format": "{name}" },
+    { "type": "kernel", "key": "Kernel", "format": "{release}" },
+    { "type": "wm", "key": "WM", "format": "{name}" },
+    { "type": "terminal", "key": "Term", "format": "{name}" },
+    { "type": "cpu", "key": "CPU", "format": "{name}" },
+    { "type": "gpu", "key": "GPU", "format": "{name}", "hideType": "discrete" },
+    { "type": "memory", "key": "RAM", "format": "{used} / {total}" },
+    { "type": "disk", "key": "Disk", "folders": "/", "format": "{size-used} / {size-total}" },
+    { "type": "battery", "key": "Bat", "format": "{capacity}%" },
+    { "type": "uptime", "key": "Up", "format": "{formatted}" }
+  ]
+}

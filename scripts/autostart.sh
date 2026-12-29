@@ -79,6 +79,6 @@ pgrep -f "battery-alert.sh" >/dev/null 2>&1 || setsid -f "$BASE/scripts/battery-
 pgrep -f "workspace-router.py" >/dev/null 2>&1 || setsid -f python3 "$BASE/scripts/workspace-router.py" >/dev/null 2>&1
 
 pgrep -x kitty >/dev/null 2>&1 || hyprctl dispatch exec "kitty" >/dev/null 2>&1
-pgrep -f "cava-win" >/dev/null 2>&1 || hyprctl dispatch exec "[workspace 4 silent] kitty --class cava-win -e cava" >/dev/null 2>&1
+pgrep -f "cava-win" >/dev/null 2>&1 || hyprctl dispatch exec "[workspace 4 silent] kitty --class cava-win --title 'Cava' -o background_opacity=0.72 -o dynamic_background_opacity=yes -o window_padding_width=6 -o font_size=10 -e cava -p /home/sage/sagistic config/cava/config" >/dev/null 2>&1
 
 echo "=== autostart done $(date +%T.%3N) ==="
