@@ -8,8 +8,8 @@ window {
     background-color: rgba(0, 0, 0, 0.65);
 }
 button {
-    background-color: #121317;
-    border: 2px solid #aecdff;
+    background-color: #111318;
+    border: 2px solid #b0cdff;
     border-radius: 0px 16px 0px 16px;
     margin: 12px;
     padding: 16px;
@@ -19,7 +19,7 @@ button {
     transition: all 0.2s ease-in-out;
 }
 button:focus, button:active, button:hover {
-    background-color: #aecdff;
-    color: #002245;
-    border: 2px solid #002245;
+    background-color: #b0cdff;
+    color: #002146;
+    border: 2px solid #002146;
 }

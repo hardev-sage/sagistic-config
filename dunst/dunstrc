@@ -19,7 +19,7 @@
     horizontal_padding = 14
     text_icon_padding = 10
     frame_width = 2
-    frame_color = "#aecdff"
+    frame_color = "#b0cdff"
     gap_size = 6
     separator_color = frame
     sort = yes
@@ -50,18 +50,18 @@
     ignore_dbusclose = false
 
 [urgency_low]
-    background = "#121317"
+    background = "#111318"
     foreground = "#fcfbff"
     timeout = 5
 
 [urgency_normal]
-    background = "#121317"
+    background = "#111318"
     foreground = "#fcfbff"
-    frame_color = "#aecdff"
+    frame_color = "#b0cdff"
     timeout = 8
 
 [urgency_critical]
-    background = "#121317"
+    background = "#111318"
     foreground = "#fcfbff"
     frame_color = "#ffbbb3"
     timeout = 0
