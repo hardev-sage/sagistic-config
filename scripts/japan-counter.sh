@@ -6,8 +6,7 @@ base = home / "sagistic config"
 goal_file = base / "conf/japan-goal.json"
 theme_file = base / "conf/theme.lua"
 cache_dir = home / ".cache"
-svg_path = cache_dir / "sagistic-japan-cal.svg"
-state_path = cache_dir / "sagistic-japan-cal.state"
+path_file = cache_dir / "sagistic-japan-cal.path"
 
 force = "--force" in sys.argv
 
@@ -45,81 +44,82 @@ if theme_file.exists():
                 if m:
                     palette[k] = "#" + m.group(1)
 
-# Subtle 7x5 calendar grid inside body (x: 24..174, y: 70..171)
-grid_cells = []
-start_x, start_y = 24, 70
-cw, ch, gap = 18, 17, 4
-for idx in range(35):
-    r = idx // 7
-    c = idx % 7
-    x = start_x + c * (cw + gap)
-    y = start_y + r * (ch + gap)
-    grid_cells.append(
-        f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}" rx="5" '
-        f'fill="{palette["primary"]}" fill-opacity="0.04" '
-        f'stroke="{palette["outline"]}" stroke-opacity="0.22" stroke-width="1"/>'
-    )
+sig = hashlib.sha1((today.isoformat() + json.dumps(palette, sort_keys=True)).encode()).hexdigest()[:10]
+svg_path = cache_dir / ("sagistic-japan-cal-" + sig + ".svg")
 
-# 5 binder rings across top
-rings = []
-for i in range(5):
-    rx = 34 + i * 31
-    rings.append(
-        f'<rect x="{rx}" y="0" width="8" height="12" rx="4" fill="{palette["on_surface"]}" opacity="0.85"/>'
-        f'<rect x="{rx+2}" y="2" width="4" height="8" rx="2" fill="{palette["surface"]}" opacity="0.95"/>'
-    )
+# Remove old unhashed svg to prevent stale fallback
+old_svg = cache_dir / "sagistic-japan-cal.svg"
+if old_svg.exists():
+    try:
+        old_svg.unlink()
+    except Exception:
+        pass
 
-bar_w = 164.0 * progress
-
-svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="196" height="224" viewBox="0 0 196 224">
-  <defs>
-    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="{palette['primary']}"/>
-      <stop offset="100%" stop-color="{palette['secondary']}"/>
-    </linearGradient>
-  </defs>
-
-  <!-- Translucent rounded card body -->
-  <rect x="1.5" y="1.5" width="193" height="221" rx="13.5"
-        fill="{palette['surface']}" fill-opacity="0.74"
-        stroke="{palette['primary']}" stroke-opacity="0.55" stroke-width="1.5"/>
-
-  <!-- Top gradient header band (rounded top corners) -->
-  <path d="M 15 1.5 H 181 A 13.5 13.5 0 0 1 194.5 15 V 58 H 1.5 V 15 A 13.5 13.5 0 0 1 15 1.5 Z"
-        fill="url(#hdr)" fill-opacity="0.90"/>
-  <line x1="1.5" y1="58" x2="194.5" y2="58"
-        stroke="{palette['tertiary']}" stroke-opacity="0.70" stroke-width="1.5"/>
-
-  <!-- Binder rings -->
-  {''.join(rings)}
-
-  <!-- Subtle 7x5 calendar grid -->
-  <g>
-    {''.join(grid_cells)}
-  </g>
-
-  <!-- Bottom progress bar -->
-  <rect x="16" y="211" width="164" height="4" rx="2"
-        fill="{palette['outline']}" fill-opacity="0.35"/>
-  <rect x="16" y="211" width="{bar_w:.1f}" height="4" rx="2"
-        fill="url(#hdr)" fill-opacity="0.95"/>
-</svg>
-'''
-
-sig = hashlib.sha1((today.isoformat() + json.dumps(palette, sort_keys=True)).encode()).hexdigest()
 need_write = force
-if not svg_path.exists() or not state_path.exists():
+if not svg_path.exists() or not path_file.exists():
     need_write = True
 else:
     try:
-        if state_path.read_text().strip() != sig:
+        if path_file.read_text().strip() != str(svg_path):
             need_write = True
     except Exception:
         need_write = True
 
 if need_write:
+    grid_cells = []
+    start_x, start_y = 24, 68
+    cw, ch, gap = 18, 17, 4
+    for idx in range(35):
+        r = idx // 7
+        c = idx % 7
+        x = start_x + c * (cw + gap)
+        y = start_y + r * (ch + gap)
+        grid_cells.append(
+            '<rect x="%d" y="%d" width="%d" height="%d" rx="5" fill="%s" fill-opacity="0.05" stroke="%s" stroke-opacity="0.22" stroke-width="1"/>'
+            % (x, y, cw, ch, palette["primary"], palette["outline"])
+        )
+
+    rings = []
+    for i in range(5):
+        rx = 34 + i * 31
+        rings.append(
+            '<rect x="%d" y="0" width="8" height="12" rx="4" fill="%s" opacity="0.85"/>'
+            '<rect x="%d" y="2" width="4" height="8" rx="2" fill="%s" opacity="0.95"/>'
+            % (rx, palette["on_surface"], rx + 2, palette["surface"])
+        )
+
+    bar_w = 164.0 * progress
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="196" height="224" viewBox="0 0 196 224">'
+        '<defs>'
+        '<linearGradient id="hdr" x1="0" y1="0" x2="1" y2="1">'
+        '<stop offset="0%%" stop-color="%s"/>'
+        '<stop offset="100%%" stop-color="%s"/>'
+        '</linearGradient>'
+        '</defs>'
+        '<rect x="1.5" y="1.5" width="193" height="221" rx="13.5" fill="%s" fill-opacity="0.74" stroke="%s" stroke-opacity="0.55" stroke-width="1.5"/>'
+        '<path d="M 15 1.5 H 181 A 13.5 13.5 0 0 1 194.5 15 V 56 H 1.5 V 15 A 13.5 13.5 0 0 1 15 1.5 Z" fill="url(#hdr)" fill-opacity="0.90"/>'
+        '<line x1="1.5" y1="56" x2="194.5" y2="56" stroke="%s" stroke-opacity="0.65" stroke-width="1.5"/>'
+        '%s'
+        '%s'
+        '<rect x="16" y="211" width="164" height="4" rx="2" fill="%s" fill-opacity="0.35"/>'
+        '<rect x="16" y="211" width="%.1f" height="4" rx="2" fill="url(#hdr)" fill-opacity="0.95"/>'
+        '</svg>'
+    ) % (
+        palette["primary"], palette["secondary"], palette["surface"], palette["primary"],
+        palette["tertiary"], "".join(rings), "".join(grid_cells),
+        palette["outline"], bar_w
+    )
+
     cache_dir.mkdir(parents=True, exist_ok=True)
     svg_path.write_text(svg)
-    state_path.write_text(sig)
+    path_file.write_text(str(svg_path))
+    # clean older hashed svgs
+    for old in cache_dir.glob("sagistic-japan-cal-*.svg"):
+        if old != svg_path:
+            try:
+                old.unlink()
+            except Exception:
+                pass
 
 print(left)
