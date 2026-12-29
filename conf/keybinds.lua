@@ -78,4 +78,7 @@ return function(vars)
   hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("bash /home/sage/.config/hypr/scripts/keybinds-help.sh"))
   hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("bash /home/sage/.config/hypr/scripts/screenshot-region.sh"))
   hl.bind(mainMod .. " + SHIFT + Y", hl.dsp.exec_cmd("bash /home/sage/.config/hypr/scripts/stream-audio-launch.sh"))
+  hl.bind(mainMod .. " + TAB", hl.dsp.exec_cmd("rofi -show window"))
+  hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("bash /home/sage/.config/hypr/scripts/cava-relaunch.sh"))
+  hl.bind("ALT + " .. mainMod .. " + P", hl.dsp.exec_cmd("bash /home/sage/.config/hypr/scripts/power-profile.sh"))
 end
