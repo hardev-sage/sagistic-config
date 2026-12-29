@@ -59,8 +59,8 @@
   :geometry (geometry :x "20px" :y "256px" :width "196px" :height "224px" :anchor "top right")
   :stacking "bg"
   :focusable false
-  (overlay :class "jp-card"
-    (image :class "jp-bg-img" :path jp_svg :image-width 196 :image-height 224)
+  (box :class "jp-card"
+       :style "background-image: url('file://${jp_svg}'); background-size: 196px 224px; background-repeat: no-repeat; background-position: center; background-color: transparent;"
     (box :class "jp-content" :orientation "v" :space-evenly false :halign "fill" :valign "fill"
       (box :class "jp-header" :orientation "v" :space-evenly false :halign "center" :valign "center" :spacing 1
         (label :class "jp-title" :show-truncated false :halign "center" :text "NIHONJIN SOON")
