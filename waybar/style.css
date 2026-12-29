@@ -19,7 +19,6 @@ window.background {
 }
 
 #workspaces,
-#window,
 #clock,
 #custom-media,
 #pulseaudio,
@@ -39,7 +38,6 @@ window.background {
     color: @color4;
 }
 
-#window.empty,
 #custom-media.empty,
 #custom-media.stopped,
 #custom-caffeine.empty {

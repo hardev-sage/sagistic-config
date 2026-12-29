@@ -7,8 +7,7 @@
     "margin-right": 14,
     "spacing": 8,
     "modules-left": [
-        "hyprland/workspaces",
-        "hyprland/window"
+        "hyprland/workspaces"
     ],
     "modules-center": [
         "clock",
@@ -96,11 +95,6 @@
     "custom/power": {
         "format": "\u23fb",
         "on-click": "wlogout -b 5",
-        "tooltip": false
-    },
-    "hyprland/window": {
-        "format": "{}",
-        "max-length": 30,
         "tooltip": false
     },
     "custom/sys": {
