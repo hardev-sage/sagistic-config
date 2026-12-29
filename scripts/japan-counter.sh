@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import json, pathlib, datetime, re, hashlib, math, sys
+import json, pathlib, datetime, re, hashlib, sys
 
 home = pathlib.Path.home()
 base = home / "sagistic config"
@@ -22,7 +22,7 @@ except Exception:
 today = datetime.date.today()
 elapsed = max(0, (today - start).days)
 left = max(0, total - elapsed)
-progress = min(1.0, elapsed / total) if total else 1.0
+progress = min(1.0, max(0.0, elapsed / total)) if total else 1.0
 
 palette = {
     "primary": "#d6c2ff",
@@ -35,43 +35,41 @@ palette = {
 }
 if theme_file.exists():
     txt = theme_file.read_text(errors="ignore")
-    for k, v in re.findall(r'(\w+)\s*=\s*"#([0-9a-fA-F]{6})"', txt):
+    for k, v in re.findall(r'(\w+)\s*=\s*"([^"]+)"', txt):
         if k in palette:
-            palette[k] = "#" + v
+            val = v.strip()
+            if re.match(r'^#[0-9a-fA-F]{6}$', val):
+                palette[k] = val
+            else:
+                m = re.match(r'^rgba?\(\s*([0-9a-fA-F]{6})', val)
+                if m:
+                    palette[k] = "#" + m.group(1)
 
-# Build 7x5 faint calendar grid inside body area (196x224 card)
+# Subtle 7x5 calendar grid inside body (x: 24..174, y: 70..171)
 grid_cells = []
-start_x, start_y = 22, 92
-cw, ch = 20, 15
-highlight_idx = int(progress * 34.99) if left > 0 else 34
+start_x, start_y = 24, 70
+cw, ch, gap = 18, 17, 4
 for idx in range(35):
     r = idx // 7
     c = idx % 7
-    x = start_x + c * (cw + 2)
-    y = start_y + r * (ch + 2)
-    is_hi = (idx == highlight_idx)
-    fill = palette["primary"] if is_hi else "none"
-    stroke = palette["primary"] if is_hi else palette["outline"]
-    op = "0.95" if is_hi else "0.32"
-    # Also mark day number tiny bar inside cell
-    bar = f'<rect x="{x+5}" y="{y+5}" width="8" height="4" rx="1" fill="{"#16131c" if is_hi else palette["outline"]}" opacity="{"0.9" if is_hi else "0.35"}"/>'
-    grid_cells.append(f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}" rx="4" fill="{fill}" stroke="{stroke}" stroke-width="1" opacity="{op}"/>{bar}')
+    x = start_x + c * (cw + gap)
+    y = start_y + r * (ch + gap)
+    grid_cells.append(
+        f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}" rx="5" '
+        f'fill="{palette["primary"]}" fill-opacity="0.04" '
+        f'stroke="{palette["outline"]}" stroke-opacity="0.22" stroke-width="1"/>'
+    )
 
-# Stopwatch progress ring bottom-right
-angle = -90 + progress * 360
-ring_r = 15
-cx, cy = 164, 192
-hx = cx + (ring_r - 4) * math.cos(math.radians(angle - 90))
-hy = cy + (ring_r - 4) * math.sin(math.radians(angle - 90))
-
-# Binder rings (5 rings across top)
+# 5 binder rings across top
 rings = []
 for i in range(5):
-    rx = 34 + i * 32
+    rx = 34 + i * 31
     rings.append(
-        f'<rect x="{rx}" y="2" width="8" height="16" rx="4" fill="{palette["on_surface"]}" opacity="0.85"/>'
-        f'<rect x="{rx+2}" y="4" width="4" height="12" rx="2" fill="{palette["surface"]}"/>'
+        f'<rect x="{rx}" y="0" width="8" height="12" rx="4" fill="{palette["on_surface"]}" opacity="0.85"/>'
+        f'<rect x="{rx+2}" y="2" width="4" height="8" rx="2" fill="{palette["surface"]}" opacity="0.95"/>'
     )
+
+bar_w = 164.0 * progress
 
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="196" height="224" viewBox="0 0 196 224">
   <defs>
@@ -79,37 +77,32 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="196" height="224" viewB
       <stop offset="0%" stop-color="{palette['primary']}"/>
       <stop offset="100%" stop-color="{palette['secondary']}"/>
     </linearGradient>
-    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
-      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.55"/>
-    </filter>
   </defs>
 
-  <!-- Calendar Card Body -->
-  <rect x="4" y="8" width="188" height="210" rx="14" fill="{palette['surface']}" stroke="{palette['primary']}" stroke-width="2" filter="url(#sh)"/>
+  <!-- Translucent rounded card body -->
+  <rect x="1.5" y="1.5" width="193" height="221" rx="13.5"
+        fill="{palette['surface']}" fill-opacity="0.74"
+        stroke="{palette['primary']}" stroke-opacity="0.55" stroke-width="1.5"/>
 
-  <!-- Top Accent Header Band -->
-  <path d="M4 22 C4 14.3 10.3 8 18 8 L178 8 C185.7 8 192 14.3 192 22 L192 64 L4 64 Z" fill="url(#hdr)"/>
-  <line x1="4" y1="64" x2="192" y2="64" stroke="{palette['tertiary']}" stroke-width="2" opacity="0.8"/>
+  <!-- Top gradient header band (rounded top corners) -->
+  <path d="M 15 1.5 H 181 A 13.5 13.5 0 0 1 194.5 15 V 58 H 1.5 V 15 A 13.5 13.5 0 0 1 15 1.5 Z"
+        fill="url(#hdr)" fill-opacity="0.90"/>
+  <line x1="1.5" y1="58" x2="194.5" y2="58"
+        stroke="{palette['tertiary']}" stroke-opacity="0.70" stroke-width="1.5"/>
 
-  <!-- Perforation / tear line -->
-  <line x1="14" y1="72" x2="182" y2="72" stroke="{palette['outline']}" stroke-width="1" stroke-dasharray="4 4" opacity="0.6"/>
-
-  <!-- Binder Rings -->
+  <!-- Binder rings -->
   {''.join(rings)}
 
-  <!-- Calendar 7x5 Grid -->
+  <!-- Subtle 7x5 calendar grid -->
   <g>
     {''.join(grid_cells)}
   </g>
 
-  <!-- Stopwatch Ring (Bottom Right) -->
-  <g>
-    <circle cx="{cx}" cy="{cy}" r="{ring_r}" fill="{palette['surface']}" stroke="{palette['outline']}" stroke-width="2.5"/>
-    <circle cx="{cx}" cy="{cy}" r="{ring_r-2}" fill="none" stroke="{palette['primary']}" stroke-width="2" stroke-dasharray="{progress*2*math.pi*(ring_r-2):.1f} 100"/>
-    <line x1="{cx}" y1="{cy}" x2="{hx:.1f}" y2="{hy:.1f}" stroke="{palette['tertiary']}" stroke-width="2.2" stroke-linecap="round"/>
-    <circle cx="{cx}" cy="{cy}" r="2" fill="{palette['on_surface']}"/>
-    <rect x="{cx-3}" y="{cy-19}" width="6" height="4" rx="1.5" fill="{palette['secondary']}"/>
-  </g>
+  <!-- Bottom progress bar -->
+  <rect x="16" y="211" width="164" height="4" rx="2"
+        fill="{palette['outline']}" fill-opacity="0.35"/>
+  <rect x="16" y="211" width="{bar_w:.1f}" height="4" rx="2"
+        fill="url(#hdr)" fill-opacity="0.95"/>
 </svg>
 '''
 
