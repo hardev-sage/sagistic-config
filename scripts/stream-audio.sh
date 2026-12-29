@@ -1,15 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
-url="${1:-}"
-if [ -z "$url" ] && [ -f /tmp/sagistic_stream_url ]; then
-  url=$(cat /tmp/sagistic_stream_url)
+SOCK="/tmp/mpv_sagistic.sock"
+args=("$@")
+
+if [ ${#args[@]} -eq 0 ] && [ -f /tmp/sagistic_stream_url ]; then
+  mapfile -t args < /tmp/sagistic_stream_url
+  rm -f /tmp/sagistic_stream_url
 fi
-if [ -z "$url" ] && command -v wl-paste >/dev/null 2>&1; then
-  url=$(wl-paste --no-newline 2>/dev/null || true)
+
+if [ ${#args[@]} -eq 0 ] && command -v wl-paste >/dev/null 2>&1; then
+  clip=$(wl-paste --no-newline 2>/dev/null || true)
+  if [ -n "$clip" ] && [[ "$clip" =~ ^https?:// ]]; then
+    args=("$clip")
+  fi
 fi
-if [ -z "$url" ]; then
-  read -rp "URL: " url
+
+if [ ${#args[@]} -eq 0 ]; then
+  read -rp "URL or search query: " q
+  [ -n "$q" ] && args=("$q")
 fi
-[ -z "$url" ] && exit 1
-rm -f /tmp/sagistic_stream_url
-exec mpv --no-video --vo=null --ytdl-format="bestaudio[ext=m4a]/bestaudio" --really-quiet "$url"
+
+[ ${#args[@]} -eq 0 ] && exit 1
+
+rm -f "$SOCK"
+exec mpv \
+  --no-video --vo=null \
+  --input-ipc-server="$SOCK" \
+  --ytdl-format="bestaudio[ext=m4a]/bestaudio" \
+  --really-quiet \
+  "${args[@]}"
