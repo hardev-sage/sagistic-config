@@ -11,10 +11,10 @@ return function(vars)
   local clipboard = vars.clipboard
   local shutdown = vars.shutdown
 
-  -- Super alone -> Rofi
+  -- Super alone -> Rofi (release bind)
   hl.bind("SUPER + code:133", hl.dsp.exec_cmd(menu), { release = true })
 
-  -- Requested keymap
+  -- Requested core keymap
   hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
   hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
   hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(lock))
@@ -22,7 +22,7 @@ return function(vars)
   hl.bind("Print", hl.dsp.exec_cmd(screenshot))
   hl.bind("SHIFT + Print", hl.dsp.exec_cmd("flameshot full -p /home/sage/Pictures"))
 
-  -- Keeping old ergonomics
+  -- Ergonomics kept from original rice
   hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
   hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
   hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(shutdown))
@@ -41,18 +41,22 @@ return function(vars)
   hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
   -- 5 workspaces only
-  for i = 1, vars.workspaceCount do
+  for i = 1, 5 do
     hl.bind(mainMod .. " + " .. i, hl.dsp.focus({ workspace = i }))
     hl.bind(mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
   end
+
+  -- Secret workspace 6 (hidden from Waybar, not reachable by scroll/numbers)
+  hl.bind(mainMod .. " + ALT + SHIFT + 6", hl.dsp.focus({ workspace = 6 }))
+  hl.bind(mainMod .. " + ALT + SHIFT + M", hl.dsp.exec_cmd("hyprctl dispatch movetoworkspacesilent 6"))
 
   -- Scratchpad
   hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
   hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
-  -- Scroll
-  hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-  hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
+  -- Scroll cycles only 1..5 so ws6 stays secret
+  hl.bind(mainMod .. " + mouse_down", hl.dsp.exec_cmd("bash /home/sage/.config/hypr/scripts/ws-cycle.sh next"))
+  hl.bind(mainMod .. " + mouse_up",   hl.dsp.exec_cmd("bash /home/sage/.config/hypr/scripts/ws-cycle.sh prev"))
 
   -- Drag/resize
   hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
@@ -69,7 +73,9 @@ return function(vars)
   hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
   hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
   hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
-  -- Secret workspace 6 — hidden from Waybar, only via Super+Alt+Shift
-  hl.bind(mainMod .. " + ALT + SHIFT + 6", hl.dsp.focus({ workspace = 6 }))
-  hl.bind(mainMod .. " + ALT + SHIFT + M", hl.dsp.window.move({ workspace = 6 }))
+
+  -- Wave 1 additions
+  hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("bash /home/sage/.config/hypr/scripts/keybinds-help.sh"))
+  hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("bash /home/sage/.config/hypr/scripts/screenshot-region.sh"))
+  hl.bind(mainMod .. " + SHIFT + I", hl.dsp.exec_cmd("bash /home/sage/.config/hypr/scripts/caffeine.sh toggle"))
 end

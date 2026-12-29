@@ -4,10 +4,10 @@ case "${1:-status}" in
   toggle)
     if [ -f "$statef" ]; then
       rm -f "$statef"
-      hyprctl dispatch idleinhibitor >/dev/null 2>&1 || true
+      hyprctl dispatch idleinhibitor off >/dev/null 2>&1 || true
     else
       touch "$statef"
-      hyprctl dispatch idleinhibitor >/dev/null 2>&1 || true
+      hyprctl dispatch idleinhibitor on >/dev/null 2>&1 || true
     fi
     ;;
   status)
