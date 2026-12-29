@@ -72,6 +72,7 @@ if pgrep -x dunst >/dev/null 2>&1; then
   pkill -x dunst 2>/dev/null || true
   setsid -f dunst >/dev/null 2>&1 || true
 fi
+"$BASE/scripts/japan-counter.sh" --force >/dev/null 2>&1 || true
 hyprctl reload >/dev/null 2>&1 || true
 pgrep -x waybar >/dev/null 2>&1 && pkill -SIGUSR2 -x waybar >/dev/null 2>&1 || true
 
