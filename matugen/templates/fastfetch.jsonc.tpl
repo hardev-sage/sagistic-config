@@ -6,12 +6,12 @@
     "padding": { "top": 1, "left": 1, "right": 3 },
     "color": {
       "1": "{{ colors.primary.default.hex }}",
-      "2": "{{ colors.secondary.default.hex }}",
-      "3": "{{ colors.tertiary.default.hex }}"
+      "2": "{{ colors.primary.default.hex }}",
+      "3": "{{ colors.secondary.default.hex }}"
     }
   },
   "display": {
-    "separator": " │ ",
+    "separator": "  ",
     "key": { "width": 11 },
     "color": {
       "keys": "{{ colors.primary.default.hex }}",
@@ -21,22 +21,22 @@
   },
   "modules": [
     { "type": "title", "format": "{user-name}@{host-name}" },
-    { "type": "custom", "key": "── Software ──", "format": "" },
+    { "type": "custom", "key": "── Software ──", "format": "────────────" },
     { "type": "os", "key": "OS", "format": "{name} {version}" },
     { "type": "kernel", "key": "Kernel", "format": "{release}" },
     { "type": "wm", "key": "WM", "format": "{name}" },
     { "type": "packages", "key": "Pkgs", "format": "{all}" },
     { "type": "shell", "key": "Shell", "format": "{name} {version}" },
     { "type": "terminal", "key": "Term", "format": "{name}" },
-    { "type": "terminalfont", "key": "Font", "format": "{name} {size}" },
+    { "type": "terminalfont", "key": "Font", "format": "{name}" },
     { "type": "icons", "key": "Icons", "format": "{theme}" },
-    { "type": "custom", "key": "── Hardware ──", "format": "" },
-    { "type": "cpu", "key": "CPU", "format": "{name} ({cores}c/{threads}t)" },
+    { "type": "custom", "key": "── Hardware ──", "format": "────────────" },
+    { "type": "cpu", "key": "CPU", "format": "{name}" },
     { "type": "gpu", "key": "GPU", "format": "{name}", "hideType": "discrete" },
     { "type": "memory", "key": "RAM", "format": "{used} / {total}" },
     { "type": "swap", "key": "Swap", "format": "{used} / {total}" },
     { "type": "disk", "key": "Disk", "folders": "/", "format": "{size-used} / {size-total}" },
-    { "type": "battery", "key": "Bat", "format": "{capacity}% ({status})" },
+    { "type": "battery", "key": "Bat", "format": "{capacity}%" },
     { "type": "localip", "key": "IP", "format": "{ipv4}" },
     { "type": "uptime", "key": "Uptime", "format": "{formatted}" }
   ]
