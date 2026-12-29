@@ -3,16 +3,16 @@
   "logo": {
     "type": "data",
     "source": "/home/sage/sagistic config/fastfetch/logo.txt",
-    "padding": { "top": 1, "left": 1, "right": 3 },
+    "padding": { "top": 1, "left": 1, "right": 2 },
     "color": {
       "1": "{{ colors.primary.default.hex }}",
-      "2": "{{ colors.primary.default.hex }}",
-      "3": "{{ colors.secondary.default.hex }}"
+      "2": "{{ colors.secondary.default.hex }}",
+      "3": "{{ colors.tertiary.default.hex }}"
     }
   },
   "display": {
-    "separator": "  ",
-    "key": { "width": 11 },
+    "separator": " ",
+    "key": { "width": 8 },
     "color": {
       "keys": "{{ colors.primary.default.hex }}",
       "title": "{{ colors.primary.default.hex }}",
@@ -21,23 +21,19 @@
   },
   "modules": [
     { "type": "title", "format": "{user-name}@{host-name}" },
-    { "type": "custom", "key": "── Software ──", "format": "────────────" },
-    { "type": "os", "key": "OS", "format": "{name} {version}" },
+    { "type": "os", "key": "OS", "format": "{name}" },
     { "type": "kernel", "key": "Kernel", "format": "{release}" },
     { "type": "wm", "key": "WM", "format": "{name}" },
     { "type": "packages", "key": "Pkgs", "format": "{all}" },
-    { "type": "shell", "key": "Shell", "format": "{name} {version}" },
+    { "type": "shell", "key": "Shell", "format": "{name}" },
     { "type": "terminal", "key": "Term", "format": "{name}" },
     { "type": "terminalfont", "key": "Font", "format": "{name}" },
     { "type": "icons", "key": "Icons", "format": "{theme}" },
-    { "type": "custom", "key": "── Hardware ──", "format": "────────────" },
     { "type": "cpu", "key": "CPU", "format": "{name}" },
     { "type": "gpu", "key": "GPU", "format": "{name}", "hideType": "discrete" },
     { "type": "memory", "key": "RAM", "format": "{used} / {total}" },
-    { "type": "swap", "key": "Swap", "format": "{used} / {total}" },
     { "type": "disk", "key": "Disk", "folders": "/", "format": "{size-used} / {size-total}" },
     { "type": "battery", "key": "Bat", "format": "{capacity}%" },
-    { "type": "localip", "key": "IP", "format": "{ipv4}" },
-    { "type": "uptime", "key": "Uptime", "format": "{formatted}" }
+    { "type": "uptime", "key": "Up", "format": "{formatted}" }
   ]
 }
