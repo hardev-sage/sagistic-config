@@ -8,6 +8,8 @@
 
 (defpoll japan_days :interval "60s" "/home/sage/.config/hypr/scripts/japan-counter.sh")
 (defpoll jp_svg :interval "10s" "/home/sage/.config/hypr/scripts/japan-svg-path.sh")
+(defpoll anki_svg :interval "300s" "/home/sage/.config/hypr/scripts/anki-svg-path.sh")
+(defpoll anki_summary :interval "300s" "/home/sage/.config/hypr/scripts/anki-summary.sh")
 (defwindow cal_popup
   :monitor 0
   :geometry (geometry :x "0px" :y "52px" :width "290px" :height "250px" :anchor "top center")
@@ -70,3 +72,14 @@
         (label :class "jp-days-label" :show-truncated false :halign "center" :text "DAYS REMAINING"))
       (box :class "jp-footer" :orientation "h" :space-evenly false :halign "center" :valign "end"
         (label :class "jp-footer-txt" :show-truncated false :halign "center" :text "COMING SOON")))))
+
+(defwindow anki_heatmap
+  :monitor 0
+  :geometry (geometry :x "28px" :y "492px" :width "460px" :height "128px" :anchor "top left")
+  :stacking "bg"
+  :focusable false
+  (box :class "anki-card"
+       :style "background-image: url('file://${anki_svg}'); background-size: 460px 128px; background-repeat: no-repeat; background-position: center; background-color: transparent;"
+    (box :class "anki-right" :orientation "v" :space-evenly false :halign "end" :valign "center" :spacing 4
+      (label :class "anki-title" :show-truncated false :halign "end" :text "◈ ANKI // REVIEWS")
+      (label :class "anki-summary" :show-truncated false :halign "end" :text anki_summary))))
