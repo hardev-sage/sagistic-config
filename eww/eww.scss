@@ -161,13 +161,10 @@ button.hud-step.s2:hover { margin-left: 32px; }
 button.hud-step.s3:hover { margin-left: 50px; }
 button.hud-step.s4:hover { margin-left: 68px; }
 
-/* --- Japan Day Counter (Translucent Overlay Calendar Card) --- */
+/* --- Japan Day Counter (Translucent Calendar Card via inline SVG background) --- */
 .jp-card {
   background-color: transparent;
   padding: 0px;
-}
-.jp-bg-img {
-  background-color: transparent;
 }
 .jp-content {
   padding: 15px 12px 20px 12px;
