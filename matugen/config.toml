@@ -36,3 +36,7 @@ output_path = '/home/sage/sagistic config/dunst/dunstrc'
 [templates.wlogout]
 input_path = '/home/sage/sagistic config/matugen/templates/wlogout-style.css.tpl'
 output_path = '/home/sage/sagistic config/wlogout/style.css'
+
+[templates.cava]
+input_path = '/home/sage/sagistic config/matugen/templates/cava.conf.tpl'
+output_path = '/home/sage/sagistic config/cava/config'
