@@ -24,3 +24,7 @@ output_path = '/home/sage/sagistic config/hyprlock.conf'
 [templates.fastfetch]
 input_path = '/home/sage/sagistic config/matugen/templates/fastfetch.jsonc.tpl'
 output_path = '/home/sage/sagistic config/fastfetch/config.jsonc'
+
+[templates.kitty]
+input_path = '/home/sage/sagistic config/matugen/templates/kitty-theme.conf.tpl'
+output_path = '/home/sage/sagistic config/kitty/sagistic-theme.conf'
