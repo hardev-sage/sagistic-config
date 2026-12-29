@@ -1,5 +1,4 @@
 return function(vars)
-  hl.env("AQ_DRM_DEVICES", "/dev/dri/by-path/pci-0000:00:02.0-card")
   hl.env("XCURSOR_SIZE", "24")
   hl.env("HYPRCURSOR_SIZE", "24")
   hl.env("XDG_SESSION_TYPE", "wayland")
