@@ -6,8 +6,8 @@ base = home / "sagistic config"
 goal_file = base / "conf/japan-goal.json"
 theme_file = base / "conf/theme.lua"
 cache_dir = home / ".cache"
-svg_path = cache_dir / "sagistic-japan-badge.svg"
-state_path = cache_dir / "sagistic-japan-badge.state"
+svg_path = cache_dir / "sagistic-japan-cal.svg"
+state_path = cache_dir / "sagistic-japan-cal.state"
 
 force = "--force" in sys.argv
 
@@ -39,50 +39,77 @@ if theme_file.exists():
         if k in palette:
             palette[k] = "#" + v
 
-cell_idx = int(progress * 11.999) if left > 0 else 11
-cells = []
-for i in range(12):
-    r = i // 4
-    c = i % 4
-    x = 11 + c * 7.2
-    y = 21 + r * 6.8
-    fill = palette["tertiary"] if i == cell_idx else palette["outline"]
-    opacity = "1" if i == cell_idx else "0.45"
-    cells.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="5.2" height="4.8" rx="1.4" fill="{fill}" opacity="{opacity}"/>')
+# Build 7x5 faint calendar grid inside body area (196x224 card)
+grid_cells = []
+start_x, start_y = 22, 92
+cw, ch = 20, 15
+highlight_idx = int(progress * 34.99) if left > 0 else 34
+for idx in range(35):
+    r = idx // 7
+    c = idx % 7
+    x = start_x + c * (cw + 2)
+    y = start_y + r * (ch + 2)
+    is_hi = (idx == highlight_idx)
+    fill = palette["primary"] if is_hi else "none"
+    stroke = palette["primary"] if is_hi else palette["outline"]
+    op = "0.95" if is_hi else "0.32"
+    # Also mark day number tiny bar inside cell
+    bar = f'<rect x="{x+5}" y="{y+5}" width="8" height="4" rx="1" fill="{"#16131c" if is_hi else palette["outline"]}" opacity="{"0.9" if is_hi else "0.35"}"/>'
+    grid_cells.append(f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}" rx="4" fill="{fill}" stroke="{stroke}" stroke-width="1" opacity="{op}"/>{bar}')
 
+# Stopwatch progress ring bottom-right
 angle = -90 + progress * 360
-hand_x = 45 + 9.0 * math.cos(math.radians(angle - 90))
-hand_y = 43 + 9.0 * math.sin(math.radians(angle - 90))
+ring_r = 15
+cx, cy = 164, 192
+hx = cx + (ring_r - 4) * math.cos(math.radians(angle - 90))
+hy = cy + (ring_r - 4) * math.sin(math.radians(angle - 90))
 
-svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+# Binder rings (5 rings across top)
+rings = []
+for i in range(5):
+    rx = 34 + i * 32
+    rings.append(
+        f'<rect x="{rx}" y="2" width="8" height="16" rx="4" fill="{palette["on_surface"]}" opacity="0.85"/>'
+        f'<rect x="{rx+2}" y="4" width="4" height="12" rx="2" fill="{palette["surface"]}"/>'
+    )
+
+svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="196" height="224" viewBox="0 0 196 224">
   <defs>
-    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-color="#000000" flood-opacity="0.55"/>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="{palette['primary']}"/>
+      <stop offset="100%" stop-color="{palette['secondary']}"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.55"/>
     </filter>
   </defs>
-  <g transform="rotate(-5 26 30)" filter="url(#sh)">
-    <rect x="8" y="14" width="38" height="32" rx="6" fill="{palette['surface']}" stroke="{palette['primary']}" stroke-width="2"/>
-    <path d="M8 20 C8 16.7 10.7 14 14 14 L40 14 C43.3 14 46 16.7 46 20 L46 23 L8 23 Z" fill="{palette['primary']}"/>
-    <rect x="16" y="9" width="4" height="9" rx="2" fill="{palette['on_surface']}" opacity="0.85"/>
-    <rect x="33" y="9" width="4" height="9" rx="2" fill="{palette['on_surface']}" opacity="0.85"/>
-    {''.join(cells)}
+
+  <!-- Calendar Card Body -->
+  <rect x="4" y="8" width="188" height="210" rx="14" fill="{palette['surface']}" stroke="{palette['primary']}" stroke-width="2" filter="url(#sh)"/>
+
+  <!-- Top Accent Header Band -->
+  <path d="M4 22 C4 14.3 10.3 8 18 8 L178 8 C185.7 8 192 14.3 192 22 L192 64 L4 64 Z" fill="url(#hdr)"/>
+  <line x1="4" y1="64" x2="192" y2="64" stroke="{palette['tertiary']}" stroke-width="2" opacity="0.8"/>
+
+  <!-- Perforation / tear line -->
+  <line x1="14" y1="72" x2="182" y2="72" stroke="{palette['outline']}" stroke-width="1" stroke-dasharray="4 4" opacity="0.6"/>
+
+  <!-- Binder Rings -->
+  {''.join(rings)}
+
+  <!-- Calendar 7x5 Grid -->
+  <g>
+    {''.join(grid_cells)}
   </g>
-  <g filter="url(#sh)">
-    <rect x="43" y="38" width="5" height="3" rx="1.2" transform="rotate(35 45 39)" fill="{palette['secondary']}"/>
-    <rect x="42" y="52" width="5" height="3" rx="1.2" transform="rotate(-35 45 53)" fill="{palette['secondary']}"/>
-    <rect x="43" y="34" width="5" height="4" rx="1.2" fill="{palette['secondary']}"/>
-    <rect x="44.2" y="31.5" width="2.6" height="3" rx="1" fill="{palette['on_surface']}"/>
-    <circle cx="45" cy="46" r="13.5" fill="{palette['surface']}" stroke="{palette['primary']}" stroke-width="3.2"/>
-    <circle cx="45" cy="46" r="10.5" fill="none" stroke="{palette['outline']}" stroke-width="0.8" opacity="0.6"/>
-    <line x1="45" y1="34.5" x2="45" y2="37" stroke="{palette['on_surface']}" stroke-width="1.2" stroke-linecap="round"/>
-    <line x1="56.5" y1="46" x2="54" y2="46" stroke="{palette['on_surface']}" stroke-width="1.2" stroke-linecap="round"/>
-    <line x1="33.5" y1="46" x2="36" y2="46" stroke="{palette['on_surface']}" stroke-width="1.2" stroke-linecap="round"/>
-    <line x1="45" y1="57.5" x2="45" y2="55" stroke="{palette['on_surface']}" stroke-width="1.2" stroke-linecap="round"/>
-    <line x1="45" y1="46" x2="{hand_x:.1f}" y2="{hand_y:.1f}" stroke="{palette['tertiary']}" stroke-width="2.0" stroke-linecap="round"/>
-    <circle cx="45" cy="46" r="1.8" fill="{palette['on_surface']}"/>
+
+  <!-- Stopwatch Ring (Bottom Right) -->
+  <g>
+    <circle cx="{cx}" cy="{cy}" r="{ring_r}" fill="{palette['surface']}" stroke="{palette['outline']}" stroke-width="2.5"/>
+    <circle cx="{cx}" cy="{cy}" r="{ring_r-2}" fill="none" stroke="{palette['primary']}" stroke-width="2" stroke-dasharray="{progress*2*math.pi*(ring_r-2):.1f} 100"/>
+    <line x1="{cx}" y1="{cy}" x2="{hx:.1f}" y2="{hy:.1f}" stroke="{palette['tertiary']}" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="{cx}" cy="{cy}" r="2" fill="{palette['on_surface']}"/>
+    <rect x="{cx-3}" y="{cy-19}" width="6" height="4" rx="1.5" fill="{palette['secondary']}"/>
   </g>
-  <line x1="55" y1="33" x2="58" y2="30" stroke="{palette['tertiary']}" stroke-width="2" stroke-linecap="round"/>
-  <line x1="58" y1="37" x2="61.5" y2="36.2" stroke="{palette['secondary']}" stroke-width="2" stroke-linecap="round"/>
 </svg>
 '''
 
@@ -102,9 +129,4 @@ if need_write:
     svg_path.write_text(svg)
     state_path.write_text(sig)
 
-if left == 0:
-    print("JAPAN DAY — 0 DAYS LEFT")
-elif left == 1:
-    print("1 DAY TO JAPAN")
-else:
-    print(f"{left} DAYS TO JAPAN")
+print(left)
