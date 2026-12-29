@@ -1,8 +1,8 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
-    "type": "data",
-    "source": "/home/sage/sagistic config/fastfetch/logo.txt",
+    "type": "builtin",
+    "source": "arch",
     "padding": { "top": 1, "left": 1, "right": 2 },
     "color": {
       "1": "{{ colors.primary.default.hex }}",
@@ -11,7 +11,7 @@
     }
   },
   "display": {
-    "separator": " ",
+    "separator": "  ",
     "key": { "width": 8 },
     "color": {
       "keys": "{{ colors.primary.default.hex }}",
@@ -21,6 +21,7 @@
   },
   "modules": [
     { "type": "title", "format": "{user-name}@{host-name}" },
+    { "type": "custom", "key": "SOFTWARE", "format": "" },
     { "type": "os", "key": "OS", "format": "{name}" },
     { "type": "kernel", "key": "Kernel", "format": "{release}" },
     { "type": "wm", "key": "WM", "format": "{name}" },
@@ -29,11 +30,14 @@
     { "type": "terminal", "key": "Term", "format": "{name}" },
     { "type": "terminalfont", "key": "Font", "format": "{name}" },
     { "type": "icons", "key": "Icons", "format": "{theme}" },
+    { "type": "custom", "key": "HARDWARE", "format": "" },
     { "type": "cpu", "key": "CPU", "format": "{name}" },
     { "type": "gpu", "key": "GPU", "format": "{name}", "hideType": "discrete" },
     { "type": "memory", "key": "RAM", "format": "{used} / {total}" },
+    { "type": "swap", "key": "Swap", "format": "{used} / {total}" },
     { "type": "disk", "key": "Disk", "folders": "/", "format": "{size-used} / {size-total}" },
     { "type": "battery", "key": "Bat", "format": "{capacity}%" },
+    { "type": "localip", "key": "IP", "format": "{ipv4}" },
     { "type": "uptime", "key": "Up", "format": "{formatted}" }
   ]
 }
