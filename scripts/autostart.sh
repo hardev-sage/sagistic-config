@@ -67,7 +67,7 @@ for i in $(seq 1 60); do
   if eww --config "$EWW_CFG" ping >/dev/null 2>&1; then break; fi
   sleep 0.02
 done
-eww --config "$EWW_CFG" open-many corner_hud staircase_menu japan_counter >/dev/null 2>&1 || true
+eww --config "$EWW_CFG" open-many corner_hud staircase_menu anki_heatmap japan_counter anki_heatmap >/dev/null 2>&1 || true
 eww --config "$EWW_CFG" close cal_popup >/dev/null 2>&1 || true
 
 if ! pgrep -f "cliphist store" >/dev/null 2>&1; then
