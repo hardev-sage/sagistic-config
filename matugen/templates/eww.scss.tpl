@@ -160,3 +160,20 @@ button.hud-step.s1:hover { margin-left: 14px; }
 button.hud-step.s2:hover { margin-left: 32px; }
 button.hud-step.s3:hover { margin-left: 50px; }
 button.hud-step.s4:hover { margin-left: 68px; }
+
+/* --- Japan Day Counter --- */
+.japan-counter-box {
+  background-color: rgba($surface, 0.78);
+  border: 1.5px solid rgba($primary, 0.55);
+  border-right: 4px solid $primary;
+  border-radius: 10px 0px 10px 0px;
+  padding: 6px 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.japan-counter-label {
+  color: $primary;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
