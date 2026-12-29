@@ -18,4 +18,4 @@ rofi -dmenu -i -p "Keybinds" -markup-rows -width 62 <<'EOF'
 <b>Alt + Super + F</b>    Wlogout power menu
 <b>Super + /</b>          This cheatsheet
 EOF
-<b>Super + Shift + Y</b>    Stream terminal audio (mpv + yt-dlp)
+<b>Super + Shift + Y</b>    Stream terminal audio (mpv + yt-dlp)\n<b>Super + Tab</b>        Window switcher (P3R Rofi)\n<b>Super + Shift + C</b>    Relaunch Cava on WS4\n<b>Alt + Super + P</b>      Power profile menu\n

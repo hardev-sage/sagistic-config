@@ -1,0 +1,7 @@
+[global]
+    font = Maple Mono NF 10
+    frame_width = 2
+    frame_color = "#d6c2ff"
+    corner_radius = 14
+    background = "#1a1a1a"
+    foreground = "#ffffff"

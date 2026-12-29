@@ -29,3 +29,15 @@ output_path = '/home/sage/sagistic config/cava/config'
 [templates.fastfetch]
 input_path = '/home/sage/sagistic config/matugen/templates/fastfetch.jsonc.tpl'
 output_path = '/home/sage/sagistic config/fastfetch/config.jsonc'
+
+[templates.kitty]
+input_path = '/home/sage/sagistic config/matugen/templates/kitty-theme.conf.tpl'
+output_path = '/home/sage/sagistic config/kitty/sagistic-theme.conf'
+
+[templates.dunst]
+input_path = '/home/sage/sagistic config/matugen/templates/dunstrc.tpl'
+output_path = '/home/sage/sagistic config/dunst/dunstrc'
+
+[templates.wlogout]
+input_path = '/home/sage/sagistic config/matugen/templates/wlogout-style.css.tpl'
+output_path = '/home/sage/sagistic config/wlogout/style.css'
