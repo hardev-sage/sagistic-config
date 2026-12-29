@@ -1,0 +1,119 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 34,
+    "margin-top": 8,
+    "margin-left": 14,
+    "margin-right": 14,
+    "spacing": 8,
+    "modules-left": [
+        "hyprland/workspaces",
+        "hyprland/window"
+    ],
+    "modules-center": [
+        "clock",
+        "custom/media"
+    ],
+    "modules-right": [
+        "pulseaudio",
+        "network",
+        "custom/sys",
+        "battery",
+        "custom/caffeine",
+        "tray",
+        "custom/power"
+    ],
+    "hyprland/workspaces": {
+        "format": "\u25cf",
+        "on-click": "activate",
+        "show-special": false,
+        "ignore-workspaces": [
+            "special.*",
+            "^6$"
+        ],
+        "persistent-workspaces": {
+            "1": [],
+            "2": [],
+            "3": [],
+            "4": [],
+            "5": []
+        }
+    },
+    "clock": {
+        "format": "{:%a %d %b  \u2022  %I:%M %p}",
+        "on-click": "eww --config \"/home/sage/sagistic config/eww\" open --toggle cal_popup",
+        "tooltip": false
+    },
+    "custom/media": {
+        "exec": "/home/sage/.config/hypr/scripts/media-status.sh",
+        "exec-if": "/home/sage/.config/hypr/scripts/media-status.sh | grep -q .",
+        "escape": true,
+        "hide-empty-text": true,
+        "interval": 1,
+        "on-click": "playerctl -a play-pause",
+        "on-scroll-up": "playerctl next",
+        "on-scroll-down": "playerctl previous",
+        "tooltip": false
+    },
+    "pulseaudio": {
+        "format": "{icon}  {volume}%",
+        "format-muted": "    Mute",
+        "format-icons": {
+            "default": [
+                "\uf026",
+                "\uf027",
+                "\uf028"
+            ]
+        },
+        "on-click": "pavucontrol"
+    },
+    "network": {
+        "format-wifi": "\uf1eb   {signalStrength}%",
+        "format-ethernet": "    LAN",
+        "format-disconnected": "    Off",
+        "tooltip-format": "{essid} ({ipaddr})\nLeft-click: Wi-Fi Menu | Right-click: Advanced",
+        "on-click": "better-control -w",
+        "on-click-right": "nm-connection-editor"
+    },
+    "battery": {
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{icon}  {capacity}%",
+        "format-charging": "\uf0e7  {capacity}%",
+        "format-icons": [
+            "\uf244",
+            "\uf243",
+            "\uf242",
+            "\uf241",
+            "\uf240"
+        ]
+    },
+    "tray": {
+        "icon-size": 14,
+        "spacing": 8
+    },
+    "custom/power": {
+        "format": "\u23fb",
+        "on-click": "wlogout -b 5",
+        "tooltip": false
+    },
+    "hyprland/window": {
+        "format": "{}",
+        "max-length": 30,
+        "tooltip": false
+    },
+    "custom/sys": {
+        "exec": "/home/sage/.config/hypr/scripts/sysstat.sh",
+        "interval": 3,
+        "tooltip": false
+    },
+    "custom/caffeine": {
+        "exec": "/home/sage/.config/hypr/scripts/caffeine.sh status",
+        "interval": 2,
+        "hide-empty-text": true,
+        "tooltip": false,
+        "on-click": "/home/sage/.config/hypr/scripts/caffeine.sh toggle"
+    }
+}
