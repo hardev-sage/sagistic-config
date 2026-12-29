@@ -162,6 +162,9 @@ If colors look like placeholders, generate them once:
 | **Super + L** | Lock (Hyprlock) |
 | **Super + C** | Close window |
 | **Print** | Flameshot screenshot (GUI) |
+| **Super + Print** | Region screenshot → file + clipboard |
+| **Super + Shift + I** | Toggle caffeine (idle inhibitor) |
+| **Super + /** | Keybind cheatsheet (Rofi) |
 | **Shift + Print** | Flameshot full → `~/Pictures` |
 | **Super + 1..5** | Switch workspace 1–5 |
 | **Super + Shift + 1..5** | Move window to workspace 1–5 |

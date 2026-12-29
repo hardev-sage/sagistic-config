@@ -1,5 +1,4 @@
 #!/bin/bash
-# Fast Hyprland autostart — no flock fd leak, parallel startup, instant wallpaper restore
 LOG=/tmp/sagistic-autostart.log
 exec >>"$LOG" 2>&1
 echo "=== autostart $(date +%T.%3N) ==="
@@ -11,7 +10,8 @@ WB_STYLE="$BASE/waybar/style.css"
 WALL_STATE="$HOME/.cache/wal/current_wallpaper.txt"
 WP_INI="$HOME/.config/waypaper/config.ini"
 
-# --- 1. Start compositor clients in parallel immediately ---
+rm -f /tmp/sagistic_caffeine
+
 if ! pgrep -x awww-daemon >/dev/null 2>&1; then
   setsid -f awww-daemon >/dev/null 2>&1
 fi
@@ -24,7 +24,17 @@ if ! pgrep -x eww >/dev/null 2>&1; then
   setsid -f eww --config "$EWW_CFG" daemon >/dev/null 2>&1
 fi
 
-# --- 2. Resolve last used wallpaper immediately ---
+# Daemons that were missing from old autostart
+if [ -n "/usr/lib/hyprpolkitagent/hyprpolkitagent" ] && [ -x "/usr/lib/hyprpolkitagent/hyprpolkitagent" ]; then
+  pgrep -f "$(basename "/usr/lib/hyprpolkitagent/hyprpolkitagent")" >/dev/null 2>&1 || setsid -f "/usr/lib/hyprpolkitagent/hyprpolkitagent" >/dev/null 2>&1
+fi
+if [ -n "/usr/bin/dunst" ] && [ -x "/usr/bin/dunst" ]; then
+  pgrep -x dunst >/dev/null 2>&1 || setsid -f "/usr/bin/dunst" >/dev/null 2>&1
+fi
+if [ -n "/usr/bin/hypridle" ] && [ -x "/usr/bin/hypridle" ]; then
+  pgrep -x hypridle >/dev/null 2>&1 || setsid -f "/usr/bin/hypridle" >/dev/null 2>&1
+fi
+
 WALL=""
 if [ -f "$WALL_STATE" ]; then
   WALL=$(cat "$WALL_STATE" 2>/dev/null)
@@ -41,7 +51,6 @@ if [ -z "$WALL" ] || [ ! -f "$WALL" ]; then
     2>/dev/null | sort | head -n1)
 fi
 
-# --- 3. Wait for awww socket (tiny poll) and set wallpaper with zero transition ---
 for i in $(seq 1 60); do
   if awww query >/dev/null 2>&1; then break; fi
   sleep 0.02
@@ -54,7 +63,6 @@ if [ -n "$WALL" ] && [ -f "$WALL" ]; then
   printf '%s\n' "$WALL" > "$WALL_STATE"
 fi
 
-# --- 4. Wait briefly for Eww daemon then open HUD/staircase ---
 for i in $(seq 1 60); do
   if eww --config "$EWW_CFG" ping >/dev/null 2>&1; then break; fi
   sleep 0.02
@@ -62,7 +70,6 @@ done
 eww --config "$EWW_CFG" open-many corner_hud staircase_menu >/dev/null 2>&1 || true
 eww --config "$EWW_CFG" close cal_popup >/dev/null 2>&1 || true
 
-# --- 5. Background services (detached, non-blocking) ---
 if ! pgrep -f "cliphist store" >/dev/null 2>&1; then
   setsid -f wl-paste --type text --watch cliphist store >/dev/null 2>&1
   setsid -f wl-paste --type image --watch cliphist store >/dev/null 2>&1
@@ -71,7 +78,6 @@ pgrep -x udiskie >/dev/null 2>&1 || setsid -f udiskie -t >/dev/null 2>&1
 pgrep -f "battery-alert.sh" >/dev/null 2>&1 || setsid -f "$BASE/scripts/battery-alert.sh" >/dev/null 2>&1
 pgrep -f "workspace-router.py" >/dev/null 2>&1 || setsid -f python3 "$BASE/scripts/workspace-router.py" >/dev/null 2>&1
 
-# --- 6. Optional workspace apps (only if not running) ---
 pgrep -x kitty >/dev/null 2>&1 || hyprctl dispatch exec "kitty" >/dev/null 2>&1
 pgrep -f "cava-win" >/dev/null 2>&1 || hyprctl dispatch exec "[workspace 4 silent] kitty --class cava-win -e cava" >/dev/null 2>&1
 

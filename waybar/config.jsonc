@@ -1,4 +1,3 @@
-// Sagistic Waybar — 5 workspaces, workspace 6 hidden
 {
     "layer": "top",
     "position": "top",
@@ -8,7 +7,8 @@
     "margin-right": 14,
     "spacing": 8,
     "modules-left": [
-        "hyprland/workspaces"
+        "hyprland/workspaces",
+        "hyprland/window"
     ],
     "modules-center": [
         "clock",
@@ -17,12 +17,14 @@
     "modules-right": [
         "pulseaudio",
         "network",
+        "custom/sys",
         "battery",
+        "custom/caffeine",
         "tray",
         "custom/power"
     ],
     "hyprland/workspaces": {
-        "format": "●",
+        "format": "\u25cf",
         "on-click": "activate",
         "show-special": false,
         "ignore-workspaces": [
@@ -38,7 +40,7 @@
         }
     },
     "clock": {
-        "format": "{:%a %d %b  •  %I:%M %p}",
+        "format": "{:%a %d %b  \u2022  %I:%M %p}",
         "on-click": "eww --config \"/home/sage/sagistic config/eww\" open --toggle cal_popup",
         "tooltip": false
     },
@@ -58,15 +60,15 @@
         "format-muted": "    Mute",
         "format-icons": {
             "default": [
-                "",
-                "",
-                ""
+                "\uf026",
+                "\uf027",
+                "\uf028"
             ]
         },
         "on-click": "pavucontrol"
     },
     "network": {
-        "format-wifi": "   {signalStrength}%",
+        "format-wifi": "\uf1eb   {signalStrength}%",
         "format-ethernet": "    LAN",
         "format-disconnected": "    Off",
         "tooltip-format": "{essid} ({ipaddr})\nLeft-click: Wi-Fi Menu | Right-click: Advanced",
@@ -79,13 +81,13 @@
             "critical": 15
         },
         "format": "{icon}  {capacity}%",
-        "format-charging": "  {capacity}%",
+        "format-charging": "\uf0e7  {capacity}%",
         "format-icons": [
-            "",
-            "",
-            "",
-            "",
-            ""
+            "\uf244",
+            "\uf243",
+            "\uf242",
+            "\uf241",
+            "\uf240"
         ]
     },
     "tray": {
@@ -93,8 +95,25 @@
         "spacing": 8
     },
     "custom/power": {
-        "format": "⏻",
+        "format": "\u23fb",
         "on-click": "wlogout -b 5",
         "tooltip": false
+    },
+    "hyprland/window": {
+        "format": "{}",
+        "max-length": 30,
+        "tooltip": false
+    },
+    "custom/sys": {
+        "exec": "/home/sage/.config/hypr/scripts/sysstat.sh",
+        "interval": 3,
+        "tooltip": false
+    },
+    "custom/caffeine": {
+        "exec": "/home/sage/.config/hypr/scripts/caffeine.sh status",
+        "interval": 2,
+        "hide-empty-text": true,
+        "tooltip": false,
+        "on-click": "/home/sage/.config/hypr/scripts/caffeine.sh toggle"
     }
 }

@@ -16,3 +16,7 @@ output_path = '/home/sage/sagistic config/waybar/colors.css'
 [templates.rofi]
 input_path = '/home/sage/sagistic config/matugen/templates/rofi.rasi.tpl'
 output_path = '/home/sage/sagistic config/rofi/colors.rasi'
+
+[templates.hyprlock]
+input_path = '/home/sage/sagistic config/matugen/templates/hyprlock.conf.tpl'
+output_path = '/home/sage/sagistic config/hyprlock.conf'

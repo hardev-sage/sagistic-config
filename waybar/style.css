@@ -19,11 +19,14 @@ window.background {
 }
 
 #workspaces,
+#window,
 #clock,
 #custom-media,
 #pulseaudio,
 #network,
+#custom-sys,
 #battery,
+#custom-caffeine,
 #tray,
 #custom-clipboard,
 #custom-power {
@@ -37,8 +40,10 @@ window.background {
     color: @color4;
 }
 
+#window.empty,
 #custom-media.empty,
-#custom-media.stopped {
+#custom-media.stopped,
+#custom-caffeine.empty {
     font-size: 0px;
     min-width: 0px;
     min-height: 0px;
@@ -73,6 +78,8 @@ window.background {
     min-width: 0;
     padding: 0 11px;
     border-radius: 999px;
+    transition: padding 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #tray { padding: 0 11px; }
