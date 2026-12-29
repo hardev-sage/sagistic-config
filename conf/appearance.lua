@@ -50,20 +50,4 @@ return function(vars, theme)
   hl.animation({ leaf = "workspaces", enabled = true, speed = 4.0, bezier = "easeOutQuint", style = "slidefade" })
   hl.animation({ leaf = "workspacesIn", enabled = true, speed = 4.0, bezier = "easeOutQuint", style = "slidefade" })
   hl.animation({ leaf = "workspacesOut", enabled = true, speed = 4.0, bezier = "easeOutQuint", style = "slidefade" })
-  hl.animation({ leaf = "zoomFactor",    enabled = true, speed = 7,    bezier = "quick" })
-  -- Smart gaps: no gaps/borders when single tiled window or fullscreen
-  hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
-  hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
-  hl.window_rule({
-    name  = "no-gaps-wtv1",
-    match = { float = false, workspace = "w[tv1]" },
-    border_size = 0,
-    rounding    = 0,
-  })
-  hl.window_rule({
-    name  = "no-gaps-f1",
-    match = { float = false, workspace = "f[1]" },
-    border_size = 0,
-    rounding    = 0,
-  })
-end
+  hl.animation({ leaf = "zoomFactor",    enabled = true, speed = 7,    bezier = "quick" })end
