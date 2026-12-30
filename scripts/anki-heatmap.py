@@ -76,6 +76,7 @@ sig_data = json.dumps({
     "start": start_day.isoformat(),
     "daily": {k: daily[k] for k in sorted(daily) if k >= start_day.isoformat()},
     "palette": palette,
+    "v": 2,
 }, sort_keys=True)
 sig = hashlib.sha1(sig_data.encode()).hexdigest()[:10]
 svg_path = cache_dir / ("sagistic-anki-heatmap-%s.svg" % sig)
@@ -91,7 +92,7 @@ else:
         need_write = True
 
 if need_write:
-    W, H = 560, 118
+    W, H = 460, 122
     gx0, gy0 = 28.0, 22.0
     step_x = 7.6
     step_y = 7.6
