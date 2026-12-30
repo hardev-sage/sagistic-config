@@ -101,3 +101,21 @@ window.background {
     margin: 0px;
     padding: 0px;
 }
+
+
+/* Smooth hover transitions (GPU/CSS only, 0 idle RAM) */
+#workspaces,
+#clock,
+#custom-media,
+#custom-sys,
+#battery,
+#tray,
+#custom-controls-folder {
+    transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#custom-controls-folder:hover {
+    background-color: alpha(@color4, 0.18);
+    border-color: @color4;
+}
