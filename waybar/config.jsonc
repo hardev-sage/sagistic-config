@@ -1,3 +1,4 @@
+// Sagistic Waybar — folder group controls (wifi/sound/power) + sys/battery/tray
 {
     "layer": "top",
     "position": "top",
@@ -14,12 +15,10 @@
         "custom/media"
     ],
     "modules-right": [
-        "pulseaudio",
-        "network",
         "custom/sys",
         "battery",
         "tray",
-        "custom/power"
+        "group/controls"
     ],
     "hyprland/workspaces": {
         "format": "\u25cf",
@@ -101,5 +100,13 @@
         "exec": "/home/sage/.config/hypr/scripts/sysstat.sh",
         "interval": 3,
         "tooltip": false
+    },
+    "group/controls": {
+        "orientation": "horizontal",
+        "modules": [
+            "network",
+            "pulseaudio",
+            "custom/power"
+        ]
     }
 }
