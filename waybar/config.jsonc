@@ -1,12 +1,12 @@
-// Sagistic Waybar — folder group (wifi/sound/power) + sys/battery/tray
+// Sagistic Waybar — folder group (wifi/sound/power) + outside sys/battery/tray
 {
     "layer": "top",
     "position": "top",
     "height": 34,
     "margin-top": 8,
-    "margin-left": 14,
-    "margin-right": 14,
-    "spacing": 8,
+    "margin-left": 12,
+    "margin-right": 12,
+    "spacing": 6,
     "modules-left": [
         "hyprland/workspaces"
     ],
@@ -29,7 +29,7 @@
         ]
     },
     "hyprland/workspaces": {
-        "format": "\u25cf",
+        "format": "●",
         "on-click": "activate",
         "show-special": false,
         "ignore-workspaces": [
@@ -45,7 +45,7 @@
         }
     },
     "clock": {
-        "format": "{:%a %d %b  \u2022  %I:%M %p}",
+        "format": "{:%a %d %b  •  %I:%M %p}",
         "on-click": "eww --config \"/home/sage/sagistic config/eww\" open --toggle cal_popup",
         "tooltip": false
     },
@@ -60,25 +60,30 @@
         "on-scroll-down": "playerctl previous",
         "tooltip": false
     },
+    "network": {
+        "format-wifi": "󰖩  {signalStrength}%",
+        "format-ethernet": "󰈀  LAN",
+        "format-disconnected": "󰤮  Off",
+        "tooltip-format": "{essid} ({ipaddr})\nLeft: Wi-Fi Menu | Right: Advanced",
+        "on-click": "better-control -w",
+        "on-click-right": "nm-connection-editor"
+    },
     "pulseaudio": {
         "format": "{icon}  {volume}%",
-        "format-muted": "    Mute",
+        "format-muted": "󰝟  Mute",
         "format-icons": {
             "default": [
-                "\uf026",
-                "\uf027",
-                "\uf028"
+                "󰕿",
+                "󰖀",
+                "󰕾"
             ]
         },
         "on-click": "pavucontrol"
     },
-    "network": {
-        "format-wifi": "\uf1eb   {signalStrength}%",
-        "format-ethernet": "    LAN",
-        "format-disconnected": "    Off",
-        "tooltip-format": "{essid} ({ipaddr})\nLeft-click: Wi-Fi Menu | Right-click: Advanced",
-        "on-click": "better-control -w",
-        "on-click-right": "nm-connection-editor"
+    "custom/power": {
+        "format": "⏻",
+        "on-click": "wlogout -b 5",
+        "tooltip": false
     },
     "custom/sys": {
         "exec": "/home/sage/.config/hypr/scripts/sysstat.sh",
@@ -91,22 +96,22 @@
             "critical": 15
         },
         "format": "{icon}  {capacity}%",
-        "format-charging": "\uf0e7  {capacity}%",
+        "format-charging": "󰂄  {capacity}%",
         "format-icons": [
-            "\uf244",
-            "\uf243",
-            "\uf242",
-            "\uf241",
-            "\uf240"
+            "󰁺",
+            "󰁻",
+            "󰁼",
+            "󰁽",
+            "󰁾",
+            "󰁿",
+            "󰂀",
+            "󰂁",
+            "󰂂",
+            "󰁹"
         ]
     },
     "tray": {
         "icon-size": 14,
-        "spacing": 8
-    },
-    "custom/power": {
-        "format": "\u23fb",
-        "on-click": "wlogout -b 5",
-        "tooltip": false
+        "spacing": 6
     }
 }
