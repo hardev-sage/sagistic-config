@@ -59,7 +59,7 @@
 
 (defwindow staircase_menu
   :monitor 0
-  :geometry (geometry :x "28px" :y "204px" :width "460px" :height "288px" :anchor "top left")
+  :geometry (geometry :x "28px" :y "200px" :width "460px" :height "168px" :anchor "top left")
   :stacking "bg"
   :focusable false
   (box :class "hud-transparent" :orientation "v" :space-evenly false :halign "start" :spacing 7
@@ -138,8 +138,8 @@
 
 (defwindow anki_heatmap
   :monitor 0
-  :geometry (geometry :x "28px" :y "498px" :width "460px" :height "124px" :anchor "top left")
+  :geometry (geometry :x "28px" :y "378px" :width "520px" :height "148px" :anchor "top left")
   :stacking "bg"
   :focusable false
-  (image :class "anki-img" :path anki_svg :image-width 460 :image-height 124))
+  (image :class "anki-img" :path anki_svg :image-width 520 :image-height 148))
 
