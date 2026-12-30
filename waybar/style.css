@@ -18,16 +18,13 @@ window.background {
     color: @foreground;
 }
 
-/* Default pill for all standalone right-side modules */
+/* Outside-folder pills */
 #workspaces,
 #clock,
 #custom-media,
 #custom-sys,
 #battery,
-#tray,
-#network,
-#pulseaudio,
-#custom-power {
+#tray {
     background-color: alpha(@background, 0.88);
     padding: 0 13px;
     margin: 6px 3px;
@@ -50,33 +47,43 @@ window.background {
     box-shadow: none;
 }
 
-/* Folder Group: Waybar widget ID is #controls (from group/controls) */
-#controls,
-#group-controls,
-.group {
-    background-color: alpha(@background, 0.88);
-    margin: 6px 3px;
-    padding: 0 4px;
-    border-radius: 14px 14px 14px 4px;
-    border: 1.5px solid alpha(@color4, 0.55);
+/* ===== Folder-style Group (#controls) ===== */
+#controls {
+    background-color: alpha(@background, 0.90);
+    margin: 5px 2px 7px 4px;
+    padding: 0 3px 0 0;
+    border-radius: 2px 14px 14px 14px; /* folder tab top-left */
+    border: 1.5px solid alpha(@color4, 0.60);
+    border-top: 4px solid @color4;      /* folder lip */
     border-bottom: 2.5px solid @color4;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+    color: @color4;
 }
 
-/* Children inside group: strip individual pill look */
+/* Folder tab icon */
+#controls #custom-folder-tab {
+    background-color: @color4;
+    color: @background;
+    border: none;
+    border-radius: 0px 8px 0px 0px;
+    margin: 0 4px 0 0;
+    padding: 0 7px;
+    font-size: 13px;
+    font-weight: 900;
+    min-height: 0;
+    box-shadow: none;
+}
+
+/* Nested items inside folder */
 #controls #network,
 #controls #pulseaudio,
-#controls #custom-power,
-#group-controls #network,
-#group-controls #pulseaudio,
-#group-controls #custom-power {
+#controls #custom-power {
     background-color: transparent;
     border: none;
-    border-bottom: none;
+    border-radius: 0;
     box-shadow: none;
     margin: 0;
     padding: 0 9px;
-    border-radius: 0;
     color: @color4;
     min-height: 0;
 }
@@ -85,16 +92,16 @@ window.background {
 #controls #pulseaudio:hover,
 #controls #custom-power:hover {
     background-color: alpha(@color4, 0.22);
-    border-radius: 999px;
+    border-radius: 6px;
 }
 
-/* Vertical dividers between folder items */
-#controls #pulseaudio,
-#group-controls #pulseaudio {
+/* Dividers inside folder */
+#controls #pulseaudio {
     border-left: 1px solid alpha(@color4, 0.28);
     border-right: 1px solid alpha(@color4, 0.28);
 }
 
+/* Workspaces */
 #workspaces { padding: 0 7px; }
 #workspaces button {
     min-width: 0;
@@ -122,4 +129,3 @@ window.background {
 }
 
 #tray { padding: 0 10px; }
-#custom-power { padding: 0 10px; }

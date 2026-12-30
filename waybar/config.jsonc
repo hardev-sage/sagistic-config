@@ -1,4 +1,4 @@
-// Sagistic Waybar — folder group (wifi/sound/power) + outside sys/battery/tray
+// Sagistic Waybar — folder group controls (wifi/sound/power) + outside sys/battery/tray
 {
     "layer": "top",
     "position": "top",
@@ -23,10 +23,15 @@
     "group/controls": {
         "orientation": "horizontal",
         "modules": [
+            "custom/folder-tab",
             "network",
             "pulseaudio",
             "custom/power"
         ]
+    },
+    "custom/folder-tab": {
+        "format": "󰉋",
+        "tooltip": false
     },
     "hyprland/workspaces": {
         "format": "●",
