@@ -221,5 +221,6 @@ button.hud-step.s4:hover { margin-left: 68px; }
 
 
 
-/* --- Anki Review Heatmap (560x136 GitHub-style card) --- */
+
+/* --- Anki Review Heatmap (520x148 showcase card) --- */
 .anki-img { background-color: transparent; padding: 0px; margin: 0px; }
