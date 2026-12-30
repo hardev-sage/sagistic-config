@@ -24,7 +24,8 @@ window.background {
 #custom-media,
 #custom-sys,
 #battery,
-#tray {
+#tray,
+#custom-controls-folder {
     background-color: alpha(@background, 0.88);
     padding: 0 13px;
     margin: 6px 3px;
@@ -47,58 +48,11 @@ window.background {
     box-shadow: none;
 }
 
-/* ===== Dark Glass Folder Container ===== */
-#controls {
-    background-color: alpha(@background, 0.90);
-    margin: 6px 3px;
-    padding: 0 4px 0 0;
-    border-radius: 4px 18px 18px 4px;
-    border: 1.5px solid alpha(@color4, 0.45);
+#custom-controls-folder.open {
+    background-color: alpha(@color4, 0.24);
+    border: 1.5px solid @color4;
     border-bottom: 2.5px solid @color4;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-    color: @color4;
-}
-
-/* Folder tab icon on left */
-#controls #custom-folder-tab {
-    background-color: transparent;
-    color: @color4;
-    border: none;
-    border-right: 1px solid alpha(@color4, 0.28);
-    border-radius: 0;
-    margin: 0 2px 0 0;
-    padding: 0 8px 0 10px;
-    font-size: 13px;
-    font-weight: 900;
-    min-height: 0;
-    box-shadow: none;
-}
-
-/* Nested items inside folder */
-#controls #network,
-#controls #pulseaudio,
-#controls #custom-power {
-    background-color: transparent;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-    margin: 0;
-    padding: 0 9px;
-    color: @color4;
-    min-height: 0;
-}
-
-#controls #network:hover,
-#controls #pulseaudio:hover,
-#controls #custom-power:hover {
-    background-color: alpha(@color4, 0.22);
-    border-radius: 6px;
-}
-
-/* Dividers inside folder */
-#controls #pulseaudio {
-    border-left: 1px solid alpha(@color4, 0.28);
-    border-right: 1px solid alpha(@color4, 0.28);
+    color: @foreground;
 }
 
 /* Workspaces */

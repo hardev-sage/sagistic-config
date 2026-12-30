@@ -1,4 +1,4 @@
-// Sagistic Waybar — dark glass folder group (wifi/sound/power) + outside sys/battery/tray
+// Sagistic Waybar — collapsed mobile folder pill + outside sys/battery/tray
 {
     "layer": "top",
     "position": "top",
@@ -18,20 +18,15 @@
         "custom/sys",
         "battery",
         "tray",
-        "group/controls"
+        "custom/controls-folder"
     ],
-    "group/controls": {
-        "orientation": "horizontal",
-        "modules": [
-            "custom/folder-tab",
-            "network",
-            "pulseaudio",
-            "custom/power"
-        ]
-    },
-    "custom/folder-tab": {
-        "format": "󰉋",
-        "tooltip": false
+    "custom/controls-folder": {
+        "exec": "/home/sage/.config/hypr/scripts/controls-folder-widget.sh",
+        "return-type": "json",
+        "interval": 0,
+        "signal": 7,
+        "tooltip": false,
+        "on-click": "/home/sage/.config/hypr/scripts/toggle-controls-folder.sh toggle"
     },
     "hyprland/workspaces": {
         "format": "●",
@@ -63,31 +58,6 @@
         "on-click": "playerctl -a play-pause",
         "on-scroll-up": "playerctl next",
         "on-scroll-down": "playerctl previous",
-        "tooltip": false
-    },
-    "network": {
-        "format-wifi": "󰖩  {signalStrength}%",
-        "format-ethernet": "󰈀  LAN",
-        "format-disconnected": "󰤮  Off",
-        "tooltip-format": "{essid} ({ipaddr})\nLeft: Wi-Fi Menu | Right: Advanced",
-        "on-click": "better-control -w",
-        "on-click-right": "nm-connection-editor"
-    },
-    "pulseaudio": {
-        "format": "{icon}  {volume}%",
-        "format-muted": "󰝟  Mute",
-        "format-icons": {
-            "default": [
-                "󰕿",
-                "󰖀",
-                "󰕾"
-            ]
-        },
-        "on-click": "pavucontrol"
-    },
-    "custom/power": {
-        "format": "⏻",
-        "on-click": "wlogout -b 5",
         "tooltip": false
     },
     "custom/sys": {
