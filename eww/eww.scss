@@ -348,3 +348,16 @@ button.hud-step.s4:hover { margin-left: 68px; }
   min-width: 0px;
   min-height: 0px;
 }
+
+
+/* Lightweight interactive hover transitions (GTK3 CSS, no daemon) */
+.folder-tile,
+.folder-close,
+.tray-slot,
+button.hud-step {
+    transition: background-color 0.20s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.20s cubic-bezier(0.22, 1, 0.36, 1),
+                color 0.20s cubic-bezier(0.22, 1, 0.36, 1),
+                padding 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                margin 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
