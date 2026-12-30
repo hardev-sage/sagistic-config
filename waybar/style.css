@@ -18,16 +18,13 @@ window.background {
     color: @foreground;
 }
 
+/* Outside-folder pills: workspaces, clock, media, sys, battery, tray */
 #workspaces,
 #clock,
 #custom-media,
-#pulseaudio,
-#network,
 #custom-sys,
 #battery,
-#tray,
-#custom-clipboard,
-#custom-power {
+#tray {
     background-color: alpha(@background, 0.88);
     padding: 0 15px;
     margin: 6px 4px;
@@ -39,8 +36,7 @@ window.background {
 }
 
 #custom-media.empty,
-#custom-media.stopped,
-#custom-caffeine.empty {
+#custom-media.stopped {
     font-size: 0px;
     min-width: 0px;
     min-height: 0px;
@@ -49,6 +45,42 @@ window.background {
     border: none;
     background: transparent;
     box-shadow: none;
+}
+
+/* Folder container for Wi-Fi, Sound, Power */
+#group-controls {
+    background-color: alpha(@background, 0.88);
+    margin: 6px 4px;
+    padding: 0 4px;
+    border-radius: 18px 18px 18px 6px; /* subtle folder corner */
+    border: 1.5px solid alpha(@color4, 0.50);
+    border-bottom: 2.5px solid @color4;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    color: @color4;
+}
+
+#group-controls #network,
+#group-controls #pulseaudio,
+#group-controls #custom-power {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+    padding: 0 10px;
+    color: @color4;
+}
+
+#group-controls #network:hover,
+#group-controls #pulseaudio:hover,
+#group-controls #custom-power:hover {
+    background-color: alpha(@color4, 0.20);
+    border-radius: 999px;
+}
+
+#group-controls #pulseaudio {
+    border-left: 1px solid alpha(@color4, 0.25);
+    border-right: 1px solid alpha(@color4, 0.25);
 }
 
 #workspaces { padding: 0 7px; }
@@ -75,44 +107,6 @@ window.background {
     min-width: 0;
     padding: 0 11px;
     border-radius: 999px;
-    transition: padding 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-                background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #tray { padding: 0 11px; }
-#custom-clipboard { padding: 0 11px; }
-#custom-power { padding: 0 12px 0 10px; }
-
-/* --- Waybar Folder Group (wifi / sound / power) --- */
-#group-controls {
-  background-color: alpha(@background, 0.88);
-  border-radius: 999px;
-  border: 1.5px solid alpha(@color4, 0.45);
-  border-bottom: 2.5px solid @color4;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-  padding: 0 6px;
-  margin: 6px 4px;
-}
-#group-controls #network,
-#group-controls #pulseaudio,
-#group-controls #custom-power {
-  background-color: transparent;
-  border: none;
-  border-bottom: none;
-  box-shadow: none;
-  margin: 3px 1px;
-  padding: 0 9px;
-  color: @color4;
-}
-#group-controls #network:hover,
-#group-controls #pulseaudio:hover,
-#group-controls #custom-power:hover {
-  background-color: alpha(@color4, 0.18);
-  border-radius: 999px;
-}
-/* subtle divider between controls inside folder */
-#group-controls #pulseaudio {
-  border-left: 1px solid alpha(@color4, 0.28);
-  border-right: 1px solid alpha(@color4, 0.28);
-  border-radius: 0;
-}
