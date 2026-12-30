@@ -297,3 +297,54 @@ button.hud-step.s4:hover { margin-left: 68px; }
   font-size: 9px;
   font-weight: 800;
 }
+
+/* --- Background Apps / Tray Row inside Folder --- */
+.apps-header {
+  color: rgba($on_surface, 0.72);
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  margin-top: 2px;
+  padding-left: 4px;
+}
+.apps-header.empty {
+  font-size: 0px;
+  min-height: 0px;
+  margin: 0px;
+  padding: 0px;
+}
+.folder-apps-row {
+  min-height: 30px;
+  padding: 2px 4px 0px 4px;
+}
+.folder-apps-row.empty {
+  min-height: 0px;
+  padding: 0px;
+  margin: 0px;
+}
+.tray-slot {
+  background-color: rgba($primary, 0.10);
+  border: 1px solid rgba($primary, 0.28);
+  border-radius: 10px;
+  padding: 4px;
+  margin: 0px;
+  min-width: 24px;
+  min-height: 24px;
+}
+.tray-slot:hover {
+  background-color: rgba($primary, 0.28);
+  border-color: $primary;
+}
+.tray-slot.empty {
+  background-color: transparent;
+  border: none;
+  padding: 0px;
+  margin: 0px;
+  min-width: 0px;
+  min-height: 0px;
+}
+.tray-icon {
+  background-color: transparent;
+  min-width: 0px;
+  min-height: 0px;
+}
