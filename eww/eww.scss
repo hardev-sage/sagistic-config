@@ -1,8 +1,8 @@
-$surface: #161310;
-$primary: #e9c696;
-$on_primary: #301e00;
-$on_surface: #fffaf9;
-$outline: #aea295;
+$surface: #14140e;
+$primary: #ced07c;
+$on_primary: #222300;
+$on_surface: #fffbf1;
+$outline: #a6a594;
 
 * { font-family: "Maple Mono NF", "JetBrainsMono Nerd Font", sans-serif; }
 window, .hud-transparent { background-color: transparent; background-image: none; }
@@ -225,4 +225,75 @@ button.hud-step.s4:hover { margin-left: 68px; }
   background-color: transparent;
   padding: 0px;
   margin: 0px;
+}
+
+/* --- Mobile Controls Folder Popup --- */
+.folder-backdrop {
+  background-color: rgba(0, 0, 0, 0.20);
+  border: none;
+  border-radius: 0px;
+  padding: 0px;
+  margin: 0px;
+}
+.folder-box {
+  background-color: rgba($surface, 0.94);
+  border: 1.5px solid rgba($primary, 0.65);
+  border-radius: 22px;
+  padding: 10px 12px 12px 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.60);
+}
+.folder-header {
+  min-height: 20px;
+  padding-bottom: 2px;
+}
+.folder-title {
+  color: $primary;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+}
+.folder-close {
+  background-color: rgba($primary, 0.14);
+  border: 1px solid rgba($primary, 0.40);
+  border-radius: 999px;
+  color: $on_surface;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 7px;
+  min-height: 0;
+}
+.folder-close:hover {
+  background-color: rgba($primary, 0.35);
+  color: $on_primary;
+}
+.folder-grid {
+  padding-top: 2px;
+}
+.folder-tile {
+  background-color: rgba($primary, 0.10);
+  border: 1px solid rgba($primary, 0.28);
+  border-radius: 16px;
+  padding: 8px 10px;
+  min-width: 76px;
+  transition: all 0.18s ease;
+}
+.folder-tile:hover {
+  background-color: rgba($primary, 0.26);
+  border-color: $primary;
+}
+.tile-icon {
+  color: $primary;
+  font-size: 22px;
+  font-weight: 900;
+}
+.tile-label {
+  color: $on_surface;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+}
+.tile-sub {
+  color: rgba($on_surface, 0.78);
+  font-size: 9px;
+  font-weight: 800;
 }
