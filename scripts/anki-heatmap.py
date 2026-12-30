@@ -67,8 +67,9 @@ if theme_file.exists():
                 if m:
                     palette[k] = "#" + m.group(1)
 
+# 67 weeks x 7 days = 469 cells, covering 463-day window ending today
 weeks = 67
-weekday = (today.weekday() + 1) % 7
+weekday = (today.weekday() + 1) % 7  # Sun=0 .. Sat=6
 last_sunday = today - datetime.timedelta(days=weekday)
 grid_start = last_sunday - datetime.timedelta(days=(weeks - 1) * 7)
 
@@ -77,7 +78,7 @@ sig_data = json.dumps({
     "grid_start": grid_start.isoformat(),
     "daily": {k: daily[k] for k in sorted(daily) if k >= grid_start.isoformat()},
     "palette": palette,
-    "v": 4,
+    "v": 5,
 }, sort_keys=True)
 sig = hashlib.sha1(sig_data.encode()).hexdigest()[:10]
 svg_path = cache_dir / ("sagistic-anki-heatmap-%s.svg" % sig)
@@ -93,12 +94,12 @@ else:
         need_write = True
 
 if need_write:
-    W, H = 560, 136
-    gx0, gy0 = 34.0, 26.0
-    step_x = 7.7
-    step_y = 7.7
-    cw = 6.2
-    ch = 6.2
+    W, H = 460, 124
+    gx0, gy0 = 30.0, 24.0
+    step_x = 6.15
+    step_y = 7.45
+    cw = 5.15
+    ch = 5.65
 
     cells = []
     month_marks = []
@@ -112,34 +113,35 @@ if need_write:
         y = gy0 + r_idx * step_y
         c = daily.get(day.isoformat(), 0)
 
+        # Quiet GitHub dark empty cells, bright active cells
         if c == 0:
             fill = palette["outline"]
-            op = "0.72"
-            stroke = 'stroke="%s" stroke-opacity="0.18" stroke-width="0.45"' % palette["on_surface"]
+            op = "0.28"
+            stroke = ""
         elif c <= 10:
             fill = palette["primary"]
-            op = "0.62"
+            op = "0.58"
             stroke = ""
         elif c <= 25:
             fill = palette["primary"]
-            op = "0.88"
-            stroke = 'stroke="%s" stroke-opacity="0.38" stroke-width="0.5"' % palette["on_surface"]
+            op = "0.84"
+            stroke = 'stroke="%s" stroke-opacity="0.30" stroke-width="0.45"' % palette["on_surface"]
         elif c <= 45:
             fill = palette["secondary"]
-            op = "0.98"
-            stroke = 'stroke="%s" stroke-opacity="0.52" stroke-width="0.55"' % palette["on_surface"]
+            op = "0.96"
+            stroke = 'stroke="%s" stroke-opacity="0.45" stroke-width="0.5"' % palette["on_surface"]
         else:
             fill = palette["tertiary"]
             op = "1.0"
-            stroke = 'stroke="#ffffff" stroke-opacity="0.70" stroke-width="0.6"'
+            stroke = 'stroke="%s" stroke-opacity="0.85" stroke-width="0.65"' % palette["on_surface"]
 
         if day == today:
-            stroke = 'stroke="#ffffff" stroke-opacity="0.98" stroke-width="1.3"'
+            stroke = 'stroke="#ffffff" stroke-opacity="0.98" stroke-width="1.2"'
             if c == 0:
-                op = "0.48"
+                op = "0.40"
 
         cells.append(
-            '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.6" fill="%s" fill-opacity="%s" %s/>'
+            '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.4" fill="%s" fill-opacity="%s" %s/>'
             % (x, y, cw, ch, fill, op, stroke)
         )
 
@@ -149,17 +151,18 @@ if need_write:
                 month_marks.append((x, m))
                 last_m = m
 
+    # Filter month labels so they never crowd or collide with left edge
     filtered = []
     last_x = -999
     for x, m in month_marks:
-        if x - last_x >= 30:
+        if x - last_x >= 26 and x >= gx0:
             filtered.append((x, m))
             last_x = x
 
     m_texts = []
     for x, m in filtered:
         m_texts.append(
-            '<text x="%.1f" y="19" fill="%s" fill-opacity="0.92" font-family="Maple Mono NF, monospace" font-size="8.8" font-weight="800">%s</text>'
+            '<text x="%.1f" y="16" fill="%s" fill-opacity="0.82" font-family="Maple Mono NF, monospace" font-size="7.6" font-weight="800">%s</text>'
             % (x, palette["on_surface"], m)
         )
 
@@ -167,56 +170,57 @@ if need_write:
     for r_idx, wlabel in [(1, "Mon"), (3, "Wed"), (5, "Fri")]:
         y = gy0 + r_idx * step_y + ch - 0.8
         wk_texts.append(
-            '<text x="8" y="%.1f" fill="%s" fill-opacity="0.78" font-family="Maple Mono NF, monospace" font-size="8.0" font-weight="700">%s</text>'
+            '<text x="5" y="%.1f" fill="%s" fill-opacity="0.68" font-family="Maple Mono NF, monospace" font-size="7.2" font-weight="700">%s</text>'
             % (y, palette["on_surface"], wlabel)
         )
 
     window_start = today - datetime.timedelta(days=462)
     lit_count = sum(1 for d, c in daily.items() if d >= window_start.isoformat() and c > 0)
-    summary_txt = "463 DAYS   •   %d LIT   •   TODAY %d   •   %dD STREAK" % (lit_count, today_count, streak)
+    summary_txt = "REVIEW ACTIVITY  •  463 DAYS  •  %d LIT  •  TODAY %d  •  %dD STREAK" % (lit_count, today_count, streak)
 
+    # Legend bottom-right, fully inside card
     legend = []
-    ly = 99.0
-    lx = 406.0
+    ly = 98.0
+    lx = 318.0
     legend.append(
-        '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.88" font-family="Maple Mono NF, monospace" font-size="8.6" font-weight="800">Less</text>'
-        % (lx, ly + 6.2, palette["on_surface"])
+        '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.82" font-family="Maple Mono NF, monospace" font-size="7.4" font-weight="800">Less</text>'
+        % (lx, ly + 5.4, palette["on_surface"])
     )
     levels = [
-        (palette["outline"], "0.72"),
-        (palette["primary"], "0.62"),
-        (palette["primary"], "0.88"),
-        (palette["secondary"], "0.98"),
+        (palette["outline"], "0.28"),
+        (palette["primary"], "0.58"),
+        (palette["primary"], "0.84"),
+        (palette["secondary"], "0.96"),
         (palette["tertiary"], "1.0"),
     ]
     for i, (f, o) in enumerate(levels):
-        sx = lx + 25 + i * (cw + 2.4)
+        sx = lx + 22 + i * (cw + 1.9)
         legend.append(
-            '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.6" fill="%s" fill-opacity="%s"/>'
+            '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.4" fill="%s" fill-opacity="%s"/>'
             % (sx, ly, cw, ch, f, o)
         )
     legend.append(
-        '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.88" font-family="Maple Mono NF, monospace" font-size="8.6" font-weight="800">More</text>'
-        % (lx + 25 + 5 * (cw + 2.4) + 2, ly + 6.2, palette["on_surface"])
+        '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.82" font-family="Maple Mono NF, monospace" font-size="7.4" font-weight="800">More</text>'
+        % (lx + 22 + 5 * (cw + 1.9) + 2, ly + 5.4, palette["on_surface"])
     )
 
     svg = (
         '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">'
-        '<defs><linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">'
+        '<defs><linearGradient id="acc" x1="0" y1="0" x2="0" y2="1">'
         '<stop offset="0%%" stop-color="%s"/><stop offset="100%%" stop-color="%s"/>'
         '</linearGradient></defs>'
-        '<rect x="1.5" y="1.5" width="%d" height="%d" rx="14" fill="%s" fill-opacity="0.92" stroke="%s" stroke-opacity="0.58" stroke-width="1.5"/>'
-        '<rect x="1.5" y="18" width="4" height="%d" rx="2" fill="url(#acc)" fill-opacity="0.95"/>'
-        '<text x="34" y="15" fill="%s" font-family="Maple Mono NF, monospace" font-size="8.6" font-weight="900" letter-spacing="1.2">REVIEW ACTIVITY</text>'
+        '<rect x="1.5" y="1.5" width="%d" height="%d" rx="13" fill="%s" fill-opacity="0.88" stroke="%s" stroke-opacity="0.50" stroke-width="1.5"/>'
+        '<rect x="1.5" y="14" width="3.5" height="%d" rx="1.7" fill="url(#acc)" fill-opacity="0.92"/>'
+        '<line x1="14" y1="82" x2="%d" y2="82" stroke="%s" stroke-opacity="0.22" stroke-width="1"/>'
         '%s%s%s'
-        '<text x="34" y="107" fill="%s" font-family="Maple Mono NF, monospace" font-size="9.6" font-weight="800">%s</text>'
+        '<text x="14" y="104" fill="%s" font-family="Maple Mono NF, monospace" font-size="7.8" font-weight="800">%s</text>'
         '%s'
         '</svg>'
     ) % (
         W, H, W, H,
         palette["primary"], palette["secondary"],
-        W - 3, H - 3, palette["surface"], palette["primary"], H - 36,
-        palette["primary"],
+        W - 3, H - 3, palette["surface"], palette["primary"], H - 30,
+        W - 14, palette["outline"],
         "".join(m_texts), "".join(wk_texts), "".join(cells),
         palette["on_surface"], summary_txt,
         "".join(legend)
