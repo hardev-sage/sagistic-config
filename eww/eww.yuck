@@ -13,6 +13,19 @@
 (defpoll japan_days :interval "60s" "/home/sage/.config/hypr/scripts/japan-counter.sh")
 (defpoll jp_svg :interval "10s" "/home/sage/.config/hypr/scripts/japan-svg-path.sh")
 (defpoll anki_svg :interval "30s" "/home/sage/.config/hypr/scripts/anki-svg-path.sh")
+(defpoll tray_sync :interval "5s" "python3 /home/sage/.config/hypr/scripts/tray-sync.py")
+(defpoll tray_header_cls :interval "5s" "cat /tmp/sagistic-tray-header-cls 2>/dev/null || echo apps-header empty")
+(defpoll tray_row_cls :interval "5s" "cat /tmp/sagistic-tray-row-cls 2>/dev/null || echo folder-apps-row empty")
+(defpoll tray1_icon :interval "5s" "/home/sage/.config/hypr/scripts/tray-slot.sh 1 icon")
+(defpoll tray1_cls :interval "5s" "/home/sage/.config/hypr/scripts/tray-slot.sh 1 cls")
+(defpoll tray2_icon :interval "5s" "/home/sage/.config/hypr/scripts/tray-slot.sh 2 icon")
+(defpoll tray2_cls :interval "5s" "/home/sage/.config/hypr/scripts/tray-slot.sh 2 cls")
+(defpoll tray3_icon :interval "5s" "/home/sage/.config/hypr/scripts/tray-slot.sh 3 icon")
+(defpoll tray3_cls :interval "5s" "/home/sage/.config/hypr/scripts/tray-slot.sh 3 cls")
+(defpoll tray4_icon :interval "5s" "/home/sage/.config/hypr/scripts/tray-slot.sh 4 icon")
+(defpoll tray4_cls :interval "5s" "/home/sage/.config/hypr/scripts/tray-slot.sh 4 cls")
+(defpoll tray5_icon :interval "5s" "/home/sage/.config/hypr/scripts/tray-slot.sh 5 icon")
+(defpoll tray5_cls :interval "5s" "/home/sage/.config/hypr/scripts/tray-slot.sh 5 cls")
 (defwindow cal_popup
   :monitor 0
   :geometry (geometry :x "0px" :y "52px" :width "290px" :height "250px" :anchor "top center")
@@ -94,7 +107,7 @@
 
 (defwindow controls_folder
   :monitor 0
-  :geometry (geometry :x "14px" :y "52px" :width "296px" :height "140px" :anchor "top right")
+  :geometry (geometry :x "14px" :y "52px" :width "326px" :height "208px" :anchor "top right")
   :stacking "overlay"
   :focusable false
   (box :class "folder-box" :orientation "v" :space-evenly false :spacing 8
@@ -117,4 +130,17 @@
         (box :orientation "v" :space-evenly false :halign "center" :spacing 2
           (label :class "tile-icon" :text "⏻")
           (label :class "tile-label" :text "Power")
-          (label :class "tile-sub" :text ctrl_bat))))))
+          (label :class "tile-sub" :text ctrl_bat))))
+    (label :class tray_header_cls :show-truncated false :halign "start" :text "BACKGROUND APPS")
+    (box :class tray_row_cls :orientation "h" :space-evenly false :halign "center" :valign "center" :spacing 8
+      (button :class tray1_cls :onclick "/home/sage/.config/hypr/scripts/tray-click.sh 1"
+        (image :class "tray-icon" :path tray1_icon))
+      (button :class tray2_cls :onclick "/home/sage/.config/hypr/scripts/tray-click.sh 2"
+        (image :class "tray-icon" :path tray2_icon))
+      (button :class tray3_cls :onclick "/home/sage/.config/hypr/scripts/tray-click.sh 3"
+        (image :class "tray-icon" :path tray3_icon))
+      (button :class tray4_cls :onclick "/home/sage/.config/hypr/scripts/tray-click.sh 4"
+        (image :class "tray-icon" :path tray4_icon))
+      (button :class tray5_cls :onclick "/home/sage/.config/hypr/scripts/tray-click.sh 5"
+        (image :class "tray-icon" :path tray5_icon))
+    )))
