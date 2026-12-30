@@ -1,3 +1,7 @@
+(defpoll ctrl_wifi :interval "5s" "/home/sage/.config/hypr/scripts/folder-status.sh wifi")
+(defpoll ctrl_vol  :interval "3s" "/home/sage/.config/hypr/scripts/folder-status.sh vol")
+(defpoll ctrl_bat  :interval "10s" "/home/sage/.config/hypr/scripts/folder-status.sh bat")
+
 (defpoll clock_time :interval "1s" "date '+%I:%M %p'")
 (defpoll clock_date :interval "60s" "date '+%A, %d %B %Y'")
 (defpoll hud_date :interval "60s" "/home/sage/.config/hypr/scripts/hud-astro.py date")
@@ -79,3 +83,38 @@
   :focusable false
   (box :class "anki-card"
        :style "background-image: url('file://${anki_svg}'); background-size: 560px 118px; background-repeat: no-repeat; background-position: center; background-color: transparent;"))
+
+(defwindow controls_backdrop
+  :monitor 0
+  :geometry (geometry :x "0px" :y "0px" :width "1366px" :height "768px" :anchor "top left")
+  :stacking "overlay"
+  :exclusive false
+  :focusable false
+  (button :class "folder-backdrop" :onclick "/home/sage/.config/hypr/scripts/toggle-controls-folder.sh close"))
+
+(defwindow controls_folder
+  :monitor 0
+  :geometry (geometry :x "14px" :y "52px" :width "296px" :height "140px" :anchor "top right")
+  :stacking "overlay"
+  :focusable false
+  (box :class "folder-box" :orientation "v" :space-evenly false :spacing 8
+    (box :class "folder-header" :orientation "h" :space-evenly false :halign "fill" :valign "center"
+      (label :class "folder-title" :halign "start" :text "CONTROLS")
+      (button :class "folder-close" :onclick "/home/sage/.config/hypr/scripts/toggle-controls-folder.sh close"
+        (label :text "✕")))
+    (box :class "folder-grid" :orientation "h" :space-evenly true :halign "center" :valign "center" :spacing 10
+      (button :class "folder-tile" :onclick "/home/sage/.config/hypr/scripts/folder-action.sh wifi"
+        (box :orientation "v" :space-evenly false :halign "center" :spacing 2
+          (label :class "tile-icon" :text "󰖩")
+          (label :class "tile-label" :text "Wi-Fi")
+          (label :class "tile-sub" :text ctrl_wifi)))
+      (button :class "folder-tile" :onclick "/home/sage/.config/hypr/scripts/folder-action.sh sound"
+        (box :orientation "v" :space-evenly false :halign "center" :spacing 2
+          (label :class "tile-icon" :text "󰕾")
+          (label :class "tile-label" :text "Sound")
+          (label :class "tile-sub" :text ctrl_vol)))
+      (button :class "folder-tile" :onclick "/home/sage/.config/hypr/scripts/folder-action.sh power"
+        (box :orientation "v" :space-evenly false :halign "center" :spacing 2
+          (label :class "tile-icon" :text "⏻")
+          (label :class "tile-label" :text "Power")
+          (label :class "tile-sub" :text ctrl_bat))))))
