@@ -1,4 +1,4 @@
-// Sagistic Waybar — folder group controls (wifi/sound/power) + outside sys/battery/tray
+// Sagistic Waybar — dark glass folder group (wifi/sound/power) + outside sys/battery/tray
 {
     "layer": "top",
     "position": "top",

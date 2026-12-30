@@ -47,27 +47,27 @@ window.background {
     box-shadow: none;
 }
 
-/* ===== Folder-style Group (#controls) ===== */
+/* ===== Dark Glass Folder Container ===== */
 #controls {
     background-color: alpha(@background, 0.90);
-    margin: 5px 2px 7px 4px;
-    padding: 0 3px 0 0;
-    border-radius: 2px 14px 14px 14px; /* folder tab top-left */
-    border: 1.5px solid alpha(@color4, 0.60);
-    border-top: 4px solid @color4;      /* folder lip */
+    margin: 6px 3px;
+    padding: 0 4px 0 0;
+    border-radius: 4px 18px 18px 4px;
+    border: 1.5px solid alpha(@color4, 0.45);
     border-bottom: 2.5px solid @color4;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     color: @color4;
 }
 
-/* Folder tab icon */
+/* Folder tab icon on left */
 #controls #custom-folder-tab {
-    background-color: @color4;
-    color: @background;
+    background-color: transparent;
+    color: @color4;
     border: none;
-    border-radius: 0px 8px 0px 0px;
-    margin: 0 4px 0 0;
-    padding: 0 7px;
+    border-right: 1px solid alpha(@color4, 0.28);
+    border-radius: 0;
+    margin: 0 2px 0 0;
+    padding: 0 8px 0 10px;
     font-size: 13px;
     font-weight: 900;
     min-height: 0;
