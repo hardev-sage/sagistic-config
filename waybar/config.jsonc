@@ -1,4 +1,4 @@
-// Sagistic Waybar — collapsed mobile folder pill + outside sys/battery/tray
+// Sagistic Waybar — collapsed tray (kept for SNI watcher), folder pill controls
 {
     "layer": "top",
     "position": "top",
@@ -86,7 +86,7 @@
         ]
     },
     "tray": {
-        "icon-size": 14,
-        "spacing": 6
+        "icon-size": 1,
+        "spacing": 0
     }
 }

@@ -83,3 +83,21 @@ window.background {
 }
 
 #tray { padding: 0 10px; }
+
+/* Hide standalone tray pill on Waybar (kept running as SNI watcher; icons live inside folder) */
+#tray {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0px;
+    margin: 0px;
+    min-width: 0px;
+    min-height: 0px;
+    font-size: 0px;
+}
+#tray > * {
+    min-width: 0px;
+    min-height: 0px;
+    margin: 0px;
+    padding: 0px;
+}
