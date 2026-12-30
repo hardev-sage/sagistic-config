@@ -59,7 +59,7 @@
 
 (defwindow staircase_menu
   :monitor 0
-  :geometry (geometry :x "28px" :y "225px" :width "460px" :height "250px" :anchor "top left")
+  :geometry (geometry :x "28px" :y "204px" :width "460px" :height "288px" :anchor "top left")
   :stacking "bg"
   :focusable false
   (box :class "hud-transparent" :orientation "v" :space-evenly false :halign "start" :spacing 7
@@ -89,14 +89,6 @@
         (label :class "jp-days-label" :show-truncated false :halign "center" :text "DAYS REMAINING"))
       (box :class "jp-footer" :orientation "h" :space-evenly false :halign "center" :valign "end"
         (label :class "jp-footer-txt" :show-truncated false :halign "center" :text "COMING SOON")))))
-
-(defwindow anki_heatmap
-  :monitor 0
-  :geometry (geometry :x "28px" :y "484px" :width "560px" :height "118px" :anchor "top left")
-  :stacking "bg"
-  :focusable false
-  (box :class "anki-card"
-       :style "background-image: url('file://${anki_svg}'); background-size: 560px 118px; background-repeat: no-repeat; background-position: center; background-color: transparent;"))
 
 (defwindow controls_backdrop
   :monitor 0
@@ -143,3 +135,11 @@
         (image :class "tray-icon" :path tray4_icon))
       (button :class tray5_cls :onclick "/home/sage/.config/hypr/scripts/tray-click.sh 5"
         (image :class "tray-icon" :path tray5_icon)))))
+
+(defwindow anki_heatmap
+  :monitor 0
+  :geometry (geometry :x "28px" :y "498px" :width "460px" :height "122px" :anchor "top left")
+  :stacking "bg"
+  :focusable false
+  (image :class "anki-img" :path anki_svg :image-width 460 :image-height 122))
+
