@@ -69,6 +69,9 @@ for i in $(seq 1 60); do
 done
 eww --config "$EWW_CFG" open-many corner_hud staircase_menu anki_heatmap japan_counter anki_heatmap >/dev/null 2>&1 || true
 eww --config "$EWW_CFG" close cal_popup >/dev/null 2>&1 || true
+eww --config "$EWW_CFG" close controls_folder >/dev/null 2>&1 || true
+eww --config "$EWW_CFG" close controls_backdrop >/dev/null 2>&1 || true
+rm -f /tmp/sagistic_folder_open
 
 if ! pgrep -f "cliphist store" >/dev/null 2>&1; then
   setsid -f wl-paste --type text --watch cliphist store >/dev/null 2>&1
