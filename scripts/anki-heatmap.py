@@ -50,17 +50,15 @@ except Exception:
 elapsed = max(0, (today - start_date).days)
 remaining = max(0, total_days - elapsed)
 
-# Exact Anki calendar anchors:
-# Mon 21 Dec 2026 = week 0 row 0
-# Sun 27 Dec 2026 = week 0 row 6 (bottom)
-# Mon 28 Dec - Fri 1 Jan = week 1 rows 0..4 (top 5)
+# Monday 21 Dec 2026 is week 0 row 0; Sun 27 Dec 2026 is week 0 row 6
 grid_start = datetime.date(2026, 12, 21)
 streak_start = datetime.date(2026, 12, 27)
 
-weeks = 53
-grid_end = grid_start + datetime.timedelta(days=(weeks * 7) - 1)
+journey_grid_total = 463
+journey_end = streak_start + datetime.timedelta(days=journey_grid_total - 1)
+grid_end = journey_end + datetime.timedelta(days=(6 - journey_end.weekday()))
 
-# Real stats from Dec 27 onwards
+# Stats from Dec 27 onwards
 streak = 0
 cur_day = today if daily.get(today.isoformat(), 0) > 0 else today - datetime.timedelta(days=1)
 while cur_day >= streak_start and daily.get(cur_day.isoformat(), 0) > 0:
@@ -116,9 +114,9 @@ sig_data = json.dumps({
     "today": today.isoformat(),
     "grid_start": grid_start.isoformat(),
     "remaining": remaining,
-    "daily": {k: daily[k] for k in sorted(daily) if k >= grid_start.isoformat()},
+    "daily": {k: daily[k] for k in sorted(daily) if k >= streak_start.isoformat()},
     "palette": palette,
-    "v": 16,
+    "v": 17,
 }, sort_keys=True)
 sig = hashlib.sha1(sig_data.encode()).hexdigest()[:10]
 svg_path = cache_dir / ("sagistic-anki-heatmap-%s.svg" % sig)
@@ -134,69 +132,75 @@ else:
         need_write = True
 
 if need_write:
-    W, H = 560, 156
-    gx0, gy0 = 28.0, 24.0
-    step_x = 9.45
-    step_y = 8.65
-    cw = 7.4
-    ch = 7.2
+    W, H = 600, 160
+    gx0, gy0 = 22.0, 24.0
+    step_x = 8.35
+    step_y = 8.60
+    cw = 6.80
+    ch = 7.10
+
+    total_days_grid = (grid_end - grid_start).days + 1
+    weeks = (total_days_grid + 6) // 7
     MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
     cells = []
     for idx in range(weeks * 7):
         day = grid_start + datetime.timedelta(days=idx)
+        if day > grid_end:
+            break
+        if day < streak_start:
+            # Strictly remove everything before 27 Dec 2026 (leave blank)
+            continue
+
         c_idx = idx // 7
         r_idx = idx % 7  # 0=Mon .. 6=Sun
         x = gx0 + c_idx * step_x
         y = gy0 + r_idx * step_y
+        c = daily.get(day.isoformat(), 0)
 
-        if day < streak_start:
-            # pre-streak days before 27 Dec: dark empty
-            fill = "#ffffff"
-            op = "0.03"
-            stroke = 'stroke="%s" stroke-opacity="0.08" stroke-width="0.4"' % palette["on_surface"]
-        elif day <= today:
-            c = daily.get(day.isoformat(), 0)
+        if day <= today:
             if c == 0:
                 fill = palette["outline"]
-                op = "0.55"
+                op = "0.45"
                 stroke = ""
             elif c <= 15:
                 fill = palette["primary"]
-                op = "0.78"
+                op = "0.70"
                 stroke = ""
             elif c <= 35:
                 fill = palette["primary"]
-                op = "0.95"
-                stroke = 'stroke="%s" stroke-opacity="0.40" stroke-width="0.5"' % palette["on_surface"]
+                op = "0.90"
+                stroke = 'stroke="%s" stroke-opacity="0.35" stroke-width="0.5"' % palette["on_surface"]
             elif c <= 60:
                 fill = palette["secondary"]
-                op = "1.0"
-                stroke = 'stroke="%s" stroke-opacity="0.55" stroke-width="0.55"' % palette["on_surface"]
+                op = "0.98"
+                stroke = 'stroke="%s" stroke-opacity="0.50" stroke-width="0.55"' % palette["on_surface"]
             else:
                 fill = palette["tertiary"]
                 op = "1.0"
                 stroke = 'stroke="#ffffff" stroke-opacity="0.75" stroke-width="0.6"'
         else:
-            # future: ultra-dark like Anki heatmap
+            # Future countdown days: dark charcoal like Anki heatmap
             fill = "#ffffff"
-            op = "0.045"
-            stroke = 'stroke="%s" stroke-opacity="0.12" stroke-width="0.4"' % palette["on_surface"]
+            op = "0.055"
+            stroke = 'stroke="%s" stroke-opacity="0.16" stroke-width="0.45"' % palette["on_surface"]
 
         if day == today:
             stroke = 'stroke="#ffffff" stroke-opacity="0.98" stroke-width="1.35"'
-            if daily.get(day.isoformat(), 0) == 0:
-                op = "0.50"
+            if c == 0:
+                op = "0.52"
 
         cells.append(
-            '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.6" fill="%s" fill-opacity="%s" %s/>'
+            '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.4" fill="%s" fill-opacity="%s" %s/>'
             % (x, y, cw, ch, fill, op, stroke)
         )
 
-    # Month labels centered on each month's weeks, like Anki
+    # Month labels: evenly distributed with no overlap (36px spacing)
     month_spans = {}
     for idx in range(weeks * 7):
         day = grid_start + datetime.timedelta(days=idx)
+        if day > grid_end or day < streak_start:
+            continue
         c_idx = idx // 7
         key = (day.year, day.month)
         if key not in month_spans:
@@ -205,19 +209,19 @@ if need_write:
             month_spans[key][1] = c_idx
 
     m_texts = []
-    last_x = -999.0
+    last_x = gx0 - 12.0
     for (yr, mo) in sorted(month_spans):
         c_min, c_max = month_spans[(yr, mo)]
-        lx = gx0 + ((c_min + c_max) / 2.0) * step_x
-        label = "%s '%02d" % (MONTHS[mo - 1], yr % 100)
-        if lx < gx0:
-            lx = gx0
-        if lx - last_x < 34.0:
-            lx = last_x + 34.0
-        if lx > W - 36.0:
+        mid_x = gx0 + ((c_min + c_max) / 2.0) * step_x
+        lx = max(mid_x, last_x + 35.0)
+        if lx > W - 32.0:
             break
+        if mo == 1 or (yr == 2026 and mo == 12):
+            label = "%s '%02d" % (MONTHS[mo - 1], yr % 100)
+        else:
+            label = MONTHS[mo - 1]
         m_texts.append(
-            '<text x="%.1f" y="16" fill="%s" fill-opacity="0.82" font-family="Maple Mono NF, monospace" font-size="6.8" font-weight="800">%s</text>'
+            '<text x="%.1f" y="16" fill="%s" fill-opacity="0.84" font-family="Maple Mono NF, monospace" font-size="6.5" font-weight="800">%s</text>'
             % (lx, palette["on_surface"], label)
         )
         last_x = lx
@@ -225,9 +229,9 @@ if need_write:
     wk_labels = ["M", "T", "W", "T", "F", "S", "S"]
     wk_texts = []
     for r_idx, wl in enumerate(wk_labels):
-        y = gy0 + r_idx * step_y + ch - 0.6
+        y = gy0 + r_idx * step_y + ch - 0.5
         wk_texts.append(
-            '<text x="14" y="%.1f" fill="%s" fill-opacity="0.65" font-family="Maple Mono NF, monospace" font-size="7.0" font-weight="700">%s</text>'
+            '<text x="10" y="%.1f" fill="%s" fill-opacity="0.62" font-family="Maple Mono NF, monospace" font-size="6.8" font-weight="700">%s</text>'
             % (y, palette["on_surface"], wl)
         )
 
@@ -236,33 +240,33 @@ if need_write:
     )
 
     legend = []
-    ly = 122.0
-    lx = 382.0
+    ly = 124.0
+    lx = 420.0
     legend.append(
-        '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.78" font-family="Maple Mono NF, monospace" font-size="6.6" font-weight="800">Less</text>'
-        % (lx, ly + 5.4, palette["on_surface"])
+        '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.76" font-family="Maple Mono NF, monospace" font-size="6.5" font-weight="800">Less</text>'
+        % (lx, ly + 5.2, palette["on_surface"])
     )
     levels = [
-        ("#ffffff", "0.045"),
-        (palette["primary"], "0.78"),
-        (palette["primary"], "0.95"),
-        (palette["secondary"], "1.0"),
+        ("#ffffff", "0.055"),
+        (palette["primary"], "0.70"),
+        (palette["primary"], "0.90"),
+        (palette["secondary"], "0.98"),
         (palette["tertiary"], "1.0"),
     ]
     for i, (f, o) in enumerate(levels):
-        sx = lx + 20 + i * (5.4 + 1.5)
+        sx = lx + 20 + i * (5.2 + 1.4)
         legend.append(
-            '<rect x="%.1f" y="%.1f" width="5.4" height="5.8" rx="1.3" fill="%s" fill-opacity="%s"/>'
+            '<rect x="%.1f" y="%.1f" width="5.2" height="5.8" rx="1.2" fill="%s" fill-opacity="%s"/>'
             % (sx, ly, f, o)
         )
     legend.append(
-        '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.78" font-family="Maple Mono NF, monospace" font-size="6.6" font-weight="800">More</text>'
-        % (lx + 20 + 5 * (5.4 + 1.5) + 2, ly + 5.4, palette["on_surface"])
+        '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.76" font-family="Maple Mono NF, monospace" font-size="6.5" font-weight="800">More</text>'
+        % (lx + 20 + 5 * (5.2 + 1.4) + 2, ly + 5.2, palette["on_surface"])
     )
 
-    bar_x = 28.0
-    bar_y = 137.0
-    bar_w = W - 56.0
+    bar_x = 22.0
+    bar_y = 141.0
+    bar_w = W - 44.0
     bar_h = 3.2
     progress = min(1.0, max(0.0, elapsed / total_days)) if total_days else 1.0
     fill_w = max(10.0, bar_w * progress)
@@ -276,20 +280,20 @@ if need_write:
         '<rect x="1.5" y="1.5" width="%d" height="%d" rx="14" fill="%s" fill-opacity="0.88" stroke="%s" stroke-opacity="0.46" stroke-width="1.5"/>'
         '<rect x="1.5" y="16" width="3.5" height="%d" rx="1.7" fill="url(#acc)" fill-opacity="0.90"/>'
         '%s%s%s'
-        '<line x1="22" y1="98" x2="%d" y2="98" stroke="%s" stroke-opacity="0.20" stroke-width="1"/>'
-        '<text x="28" y="113" fill="%s" font-family="Maple Mono NF, monospace" font-size="7.2" font-weight="800">%s</text>'
-        '<text x="28" y="126" fill="%s" fill-opacity="0.78" font-family="Maple Mono NF, monospace" font-size="6.5" font-weight="800">STREAK SINCE 27 DEC 2026  •  TODAY %d REVIEWS</text>'
+        '<line x1="18" y1="100" x2="%d" y2="100" stroke="%s" stroke-opacity="0.20" stroke-width="1"/>'
+        '<text x="22" y="115" fill="%s" font-family="Maple Mono NF, monospace" font-size="7.0" font-weight="800">%s</text>'
+        '<text x="22" y="128" fill="%s" fill-opacity="0.78" font-family="Maple Mono NF, monospace" font-size="6.4" font-weight="800">STREAK SINCE 27 DEC 2026  •  TODAY %d REVIEWS</text>'
         '%s'
         '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.5" fill="%s" fill-opacity="0.42"/>'
         '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.5" fill="url(#acc)" fill-opacity="1.0"/>'
-        '<text x="%.1f" y="150" fill="%s" fill-opacity="0.76" font-family="Maple Mono NF, monospace" font-size="6.3" font-weight="800">%s</text>'
+        '<text x="%.1f" y="154" fill="%s" fill-opacity="0.76" font-family="Maple Mono NF, monospace" font-size="6.2" font-weight="800">%s</text>'
         '</svg>'
     ) % (
         W, H, W, H,
         palette["primary"], palette["secondary"],
         W - 3, H - 3, palette["surface"], palette["primary"], H - 38,
         "".join(m_texts), "".join(wk_texts), "".join(cells),
-        W - 22, palette["outline"],
+        W - 18, palette["outline"],
         palette["on_surface"], stats_txt,
         palette["primary"], today_count,
         "".join(legend),
