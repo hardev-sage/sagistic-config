@@ -97,7 +97,7 @@ sig_data = json.dumps({
     "remaining": remaining,
     "daily": {k: daily[k] for k in sorted(daily) if grid_start.isoformat() <= k <= grid_end.isoformat()},
     "palette": palette,
-    "v": 8,
+    "v": 9,
 }, sort_keys=True)
 sig = hashlib.sha1(sig_data.encode()).hexdigest()[:10]
 svg_path = cache_dir / ("sagistic-anki-heatmap-%s.svg" % sig)
@@ -139,10 +139,10 @@ if need_write:
         is_elapsed = day <= today
 
         if in_journey and not is_elapsed:
-            # Remaining countdown day: subtle ghost cell
+            # Remaining countdown day: visible ghost grid cell
             fill = palette["outline"]
-            op = "0.12"
-            stroke = 'stroke="%s" stroke-opacity="0.18" stroke-width="0.4"' % palette["on_surface"]
+            op = "0.26"
+            stroke = 'stroke="%s" stroke-opacity="0.16" stroke-width="0.45"' % palette["on_surface"]
         elif day < start_date:
             # Pre-start days (includes Dec 27-28 before journey)
             if c > 0:
@@ -157,7 +157,7 @@ if need_write:
             # Elapsed day (today or past within journey)
             if c == 0:
                 fill = palette["outline"]
-                op = "0.28"
+                op = "0.34"
                 stroke = ""
             elif c <= 10:
                 fill = palette["primary"]
@@ -243,11 +243,22 @@ if need_write:
 
     # Journey progress bar at bottom edge: elapsed / total_days
     bar_x = 14.0
-    bar_y = 140.0
+    bar_y = 139.5
     bar_w = W - 28.0
-    bar_h = 2.5
+    bar_h = 3.0
     progress = min(1.0, max(0.0, elapsed / total_days)) if total_days else 1.0
     fill_w = bar_w * progress
+
+    # Vertical divider at boundary between elapsed and remaining days
+    if start_date <= today <= journey_end:
+        today_col = (today - grid_start).days // 7
+        div_x = gx0 + (today_col + 1) * step_x - (step_x - cw) / 2.0
+    else:
+        div_x = gx0
+    today_divider = (
+        '<line x1="%.1f" y1="20" x2="%.1f" y2="94" stroke="%s" stroke-opacity="0.60" stroke-width="1.2" stroke-dasharray="3 2"/>'
+        '<text x="%.1f" y="13" fill="%s" fill-opacity="0.90" font-family="Maple Mono NF, monospace" font-size="6.5" font-weight="900" text-anchor="middle">TODAY</text>'
+    ) % (div_x, div_x, palette["primary"], div_x, palette["primary"])
 
     svg = (
         '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">'
@@ -260,8 +271,9 @@ if need_write:
         '%s%s'
         '<text x="14" y="122" fill="%s" font-family="Maple Mono NF, monospace" font-size="8.2" font-weight="800">%s</text>'
         '%s'
-        '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.2" fill="%s" fill-opacity="0.30"/>'
-        '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.2" fill="url(#acc)" fill-opacity="0.95"/>'
+        '%s'
+        '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.4" fill="%s" fill-opacity="0.40"/>'
+        '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.4" fill="url(#acc)" fill-opacity="1.0"/>'
         '</svg>'
     ) % (
         W, H, W, H,
@@ -271,8 +283,9 @@ if need_write:
         "".join(m_texts), "".join(cells),
         palette["on_surface"], summary_txt,
         "".join(legend),
+        today_divider,
         bar_x, bar_y, bar_w, bar_h, palette["outline"],
-        bar_x, bar_y, fill_w, bar_h
+        bar_x, bar_y, max(fill_w, 10.0), bar_h
     )
 
     cache_dir.mkdir(parents=True, exist_ok=True)
