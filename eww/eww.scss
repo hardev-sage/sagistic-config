@@ -1,15 +1,17 @@
-$surface: #161310;
-$primary: #e9c696;
-$on_primary: #301e00;
-$on_surface: #fffaf9;
-$outline: #aea295;
+$surface: #14140e;
+$primary: #ced07c;
+$secondary: #cecea5;
+$tertiary: #e3bdfb;
+$on_primary: #222300;
+$on_surface: #fffbf1;
+$outline: #a6a594;
 
 * { font-family: "Maple Mono NF", "JetBrainsMono Nerd Font", sans-serif; }
 window, .hud-transparent { background-color: transparent; background-image: none; }
 
-/* ---------------- Calendar popup ---------------- */
+/* Calendar Popup */
 .cal-box {
-  background-color: rgba($surface, 0.92);
+  background-color: rgba($surface, 0.94);
   border: 2px solid $primary;
   border-radius: 18px;
   padding: 16px;
@@ -22,45 +24,24 @@ calendar.cal-widget.header { background-color: transparent; color: $primary; fon
 calendar.cal-widget.button { background-color: transparent; color: $primary; }
 calendar.cal-widget:indeterminate { color: $outline; }
 
-/* ---------------- Corner HUD header ---------------- */
-.hud-header {
-  margin-bottom: 2px;
-}
+/* Corner HUD */
+.hud-header { margin-bottom: 2px; }
 .hud-giant-date {
   color: #ffffff;
   font-size: 46px;
   font-weight: 900;
   letter-spacing: -1.4px;
-  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.95);
-}
-.hud-meta {
-  padding-top: 2px;
-}
-.hud-meta-line {
-  margin-bottom: 0px;
+  text-shadow: 0 3px 14px rgba(0,0,0,0.95);
 }
 .hud-accent-day {
   color: $primary;
   font-size: 12.5px;
   font-weight: 900;
   letter-spacing: 1.1px;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
-}
-.hud-dot {
-  color: rgba($on_surface, 0.6);
-  font-size: 12px;
-  font-weight: 800;
-}
-.hud-weather {
-  color: $on_surface;
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.8px;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.95);
 }
 .hud-phase-badge {
   background-color: $primary;
-  background-image: none;
   color: $on_primary;
   font-size: 9.5px;
   font-weight: 900;
@@ -73,7 +54,7 @@ calendar.cal-widget:indeterminate { color: $outline; }
   font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.8px;
-  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 1px 5px rgba(0,0,0,0.9);
 }
 .hud-neon-slash {
   background-color: transparent;
@@ -83,34 +64,21 @@ calendar.cal-widget:indeterminate { color: $outline; }
   margin-top: 4px;
   margin-bottom: 6px;
 }
-
-/* ---------------- Japan goal block (untouched) ---------------- */
 .hud-goal-card {
   border-radius: 0px 11px 11px 0px;
   background-color: transparent;
   background-image: linear-gradient(to right,
-    transparent 0%,
-    transparent 10%,
+    transparent 0%, transparent 10%,
     rgba($surface, 0.32) 48%,
     rgba($surface, 0.88) 100%);
   border: none;
   border-right: 4px solid $primary;
   padding: 7px 14px 7px 64px;
 }
-.hud-goal-jp {
-  color: $primary;
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: 0.9px;
-}
-.hud-goal-en {
-  color: $on_surface;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.7px;
-}
+.hud-goal-jp { color: $primary; font-size: 12px; font-weight: 900; letter-spacing: 0.9px; }
+.hud-goal-en { color: $on_surface; font-size: 10px; font-weight: 800; letter-spacing: 0.7px; }
 
-/* ---------------- Staircase widget ---------------- */
+/* Staircase */
 .hud-player-title {
   min-width: 205px;
   color: #ffffff;
@@ -118,7 +86,7 @@ calendar.cal-widget:indeterminate { color: $outline; }
   font-weight: 900;
   letter-spacing: 1.8px;
   margin-bottom: 3px;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.95);
 }
 button.hud-step {
   all: unset;
@@ -137,7 +105,7 @@ button.hud-step {
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 1.5px;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  text-shadow: 0 2px 6px rgba(0,0,0,0.95);
   transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 button.hud-step.s1 { margin-left: 0px; }
@@ -145,7 +113,6 @@ button.hud-step.s2 { margin-left: 18px; }
 button.hud-step.s3 { margin-left: 36px; }
 button.hud-step.s4 { margin-left: 54px; }
 button.hud-step:hover {
-  background-color: transparent;
   background-image: linear-gradient(to right,
     $primary 0%,
     rgba($primary, 0.78) 44%,
@@ -161,51 +128,16 @@ button.hud-step.s2:hover { margin-left: 32px; }
 button.hud-step.s3:hover { margin-left: 50px; }
 button.hud-step.s4:hover { margin-left: 68px; }
 
-/* --- Japan Day Counter (Translucent Calendar Card via inline SVG background) --- */
-.jp-card {
-  background-color: transparent;
-  padding: 0px;
-}
-.jp-content {
-  padding: 15px 12px 20px 12px;
-}
-.jp-header {
-  min-height: 42px;
-  padding-top: 1px;
-}
-.jp-title {
-  color: $surface;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 1.1px;
-}
-.jp-subtitle {
-  color: $surface;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.8px;
-  opacity: 0.85;
-}
-.jp-center {
-  min-height: 82px;
-}
-.jp-days {
-  color: #ffffff;
-  font-size: 46px;
-  font-weight: 900;
-  letter-spacing: -1.5px;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
-}
-.jp-days-label {
-  color: $primary;
-  font-size: 9.5px;
-  font-weight: 900;
-  letter-spacing: 1.4px;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
-}
-.jp-footer {
-  padding-bottom: 2px;
-}
+/* Japan Counter Card */
+.jp-card { background-color: transparent; padding: 0px; margin: 0px; }
+.jp-content { padding: 15px 12px 20px 12px; }
+.jp-header { min-height: 42px; padding-top: 1px; }
+.jp-title { color: $surface; font-size: 11px; font-weight: 900; letter-spacing: 1.1px; }
+.jp-subtitle { color: $surface; font-size: 9.5px; font-weight: 800; letter-spacing: 0.8px; opacity: 0.85; }
+.jp-center { min-height: 82px; }
+.jp-days { color: #ffffff; font-size: 46px; font-weight: 900; letter-spacing: -1.5px; text-shadow: 0 2px 12px rgba(0,0,0,0.95); }
+.jp-days-label { color: $primary; font-size: 9.5px; font-weight: 900; letter-spacing: 1.4px; text-shadow: 0 1px 4px rgba(0,0,0,0.95); }
+.jp-footer { padding-bottom: 2px; }
 .jp-footer-txt {
   background-color: rgba($surface, 0.78);
   border: 1px solid rgba($primary, 0.55);
@@ -217,10 +149,77 @@ button.hud-step.s4:hover { margin-left: 68px; }
   letter-spacing: 1.2px;
 }
 
-
-
-
-
-
-/* --- Anki Review Heatmap (520x148 showcase card) --- */
+/* Anki Heatmap Image */
 .anki-img { background-color: transparent; padding: 0px; margin: 0px; }
+
+/* Mobile Controls Folder */
+.folder-backdrop {
+  background-color: rgba(0,0,0,0.18);
+  border: none; border-radius: 0px; padding: 0px; margin: 0px;
+}
+.folder-box {
+  background-color: rgba($surface, 0.94);
+  border: 1.5px solid rgba($primary, 0.65);
+  border-radius: 22px;
+  padding: 10px 12px 12px 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.60);
+}
+.folder-header { min-height: 20px; padding-bottom: 2px; }
+.folder-title { color: $primary; font-size: 10px; font-weight: 900; letter-spacing: 1.4px; }
+.folder-close {
+  background-color: rgba($primary, 0.14);
+  border: 1px solid rgba($primary, 0.40);
+  border-radius: 999px;
+  color: $on_surface;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 7px;
+  min-height: 0;
+}
+.folder-close:hover { background-color: rgba($primary, 0.35); color: $on_primary; }
+.folder-grid { padding-top: 2px; }
+.folder-tile {
+  background-color: rgba($primary, 0.10);
+  border: 1px solid rgba($primary, 0.28);
+  border-radius: 16px;
+  padding: 8px 10px;
+  min-width: 76px;
+  transition: all 0.18s ease;
+}
+.folder-tile:hover { background-color: rgba($primary, 0.26); border-color: $primary; }
+.tile-icon { color: $primary; font-size: 22px; font-weight: 900; }
+.tile-label { color: $on_surface; font-size: 10px; font-weight: 900; letter-spacing: 0.6px; }
+.tile-sub { color: rgba($on_surface, 0.78); font-size: 9px; font-weight: 800; }
+
+/* Background Apps / Tray Row */
+.apps-header {
+  color: rgba($on_surface, 0.72);
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  margin-top: 2px;
+  padding-left: 4px;
+}
+.apps-header.empty { font-size: 0px; min-height: 0px; margin: 0px; padding: 0px; }
+.folder-apps-row { min-height: 30px; padding: 2px 4px 0px 4px; }
+.folder-apps-row.empty { min-height: 0px; padding: 0px; margin: 0px; }
+.tray-slot {
+  background-color: rgba($primary, 0.10);
+  border: 1px solid rgba($primary, 0.28);
+  border-radius: 10px;
+  padding: 4px;
+  margin: 0px;
+  min-width: 24px;
+  min-height: 24px;
+  transition: all 0.18s ease;
+}
+.tray-slot:hover { background-color: rgba($primary, 0.28); border-color: $primary; }
+.tray-slot.empty { background-color: transparent; border: none; padding: 0px; margin: 0px; min-width: 0px; min-height: 0px; }
+.tray-icon { background-color: transparent; min-width: 0px; min-height: 0px; }
+
+/* Transitions */
+.folder-tile, .folder-close, .tray-slot, button.hud-step {
+  transition: background-color 0.20s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.20s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.20s cubic-bezier(0.22, 1, 0.36, 1);
+}
