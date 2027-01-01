@@ -5,18 +5,18 @@
     "source": "arch",
     "padding": { "top": 1, "left": 1, "right": 2 },
     "color": {
-      "1": "#ced07c",
-      "2": "#cecea5",
-      "3": "#e3bdfb"
+      "1": "#92e7f7",
+      "2": "#b1d1d7",
+      "3": "#ffd1b6"
     }
   },
   "display": {
     "separator": "  ",
     "key": { "width": 8 },
     "color": {
-      "keys": "#ced07c",
-      "title": "#ced07c",
-      "output": "#fffbf1"
+      "keys": "#92e7f7",
+      "title": "#92e7f7",
+      "output": "#f9fcfd"
     }
   },
   "modules": [

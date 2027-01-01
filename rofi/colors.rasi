@@ -1,10 +1,10 @@
 * {
-    bg: #14140e;
-    bg-card: #14140e;
-    bg-alt: #26261f;
-    fg: #fffbf1;
-    fg-muted: #a6a594;
-    accent: #ced07c;
-    accent-text: #222300;
-    secondary: #cecea5;
+    bg: #101415;
+    bg-card: #101415;
+    bg-alt: #222627;
+    fg: #f9fcfd;
+    fg-muted: #9ba6a8;
+    accent: #92e7f7;
+    accent-text: #003239;
+    secondary: #b1d1d7;
 }
