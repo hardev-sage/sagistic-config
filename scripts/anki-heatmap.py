@@ -97,7 +97,7 @@ sig_data = json.dumps({
     "remaining": remaining,
     "daily": {k: daily[k] for k in sorted(daily) if grid_start.isoformat() <= k <= grid_end.isoformat()},
     "palette": palette,
-    "v": 7,
+    "v": 8,
 }, sort_keys=True)
 sig = hashlib.sha1(sig_data.encode()).hexdigest()[:10]
 svg_path = cache_dir / ("sagistic-anki-heatmap-%s.svg" % sig)
@@ -187,7 +187,8 @@ if need_write:
         )
 
         if idx == 0 or day.day == 1:
-            m = day.strftime("%b")
+            MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+            m = MONTHS[day.month - 1]
             if m != last_m:
                 month_marks.append((x, m))
                 last_m = m
@@ -195,15 +196,16 @@ if need_write:
     filtered = []
     last_x = -999
     for x, m in month_marks:
-        if x - last_x >= 38 and x >= gx0:
+        if x - last_x >= 26 and x >= gx0:
             filtered.append((x, m))
             last_x = x
 
     m_texts = []
     for x, m in filtered:
+        lx = min(x, W - 24.0)
         m_texts.append(
-            '<text x="%.1f" y="16" fill="%s" fill-opacity="0.85" font-family="Maple Mono NF, monospace" font-size="8.4" font-weight="800">%s</text>'
-            % (x, palette["on_surface"], m)
+            '<text x="%.1f" y="16" fill="%s" fill-opacity="0.85" font-family="Maple Mono NF, monospace" font-size="8.0" font-weight="800">%s</text>'
+            % (lx, palette["on_surface"], m)
         )
 
     lit_count = sum(
