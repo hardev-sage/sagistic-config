@@ -4,6 +4,7 @@ import sqlite3, pathlib, datetime, re, hashlib, json, sys, urllib.parse
 home = pathlib.Path.home()
 base = home / "sagistic config"
 theme_file = base / "conf/theme.lua"
+goal_file = base / "conf/japan-goal.json"
 cache_dir = home / ".cache"
 path_file = cache_dir / "sagistic-anki-heatmap.path"
 
@@ -37,7 +38,27 @@ if db:
         sys.stderr.write("sqlite error: %s\n" % e)
 
 today = datetime.date.today()
-total_reviews = sum(daily.values())
+
+try:
+    goal = json.loads(goal_file.read_text())
+    start_date = datetime.date.fromisoformat(goal["start_date"])
+    total_days = int(goal["total_days"])
+except Exception:
+    start_date = datetime.date(2026, 12, 29)
+    total_days = 460
+
+elapsed = max(0, (today - start_date).days)
+remaining = max(0, total_days - elapsed)
+journey_end = start_date + datetime.timedelta(days=max(0, total_days - 1))
+
+# Align grid to Sunday on/before start_date and Saturday on/after journey_end
+wd_start = (start_date.weekday() + 1) % 7  # Sun=0..Sat=6
+grid_start = start_date - datetime.timedelta(days=wd_start)
+wd_end = (journey_end.weekday() + 1) % 7
+grid_end = journey_end + datetime.timedelta(days=(6 - wd_end))
+
+total_grid_days = (grid_end - grid_start).days + 1
+weeks = (total_grid_days + 6) // 7
 
 streak = 0
 cur_day = today if daily.get(today.isoformat(), 0) > 0 else today - datetime.timedelta(days=1)
@@ -67,17 +88,16 @@ if theme_file.exists():
                 if m:
                     palette[k] = "#" + m.group(1)
 
-weeks = 67
-weekday = (today.weekday() + 1) % 7
-last_sunday = today - datetime.timedelta(days=weekday)
-grid_start = last_sunday - datetime.timedelta(days=(weeks - 1) * 7)
-
 sig_data = json.dumps({
     "today": today.isoformat(),
     "grid_start": grid_start.isoformat(),
-    "daily": {k: daily[k] for k in sorted(daily) if k >= grid_start.isoformat()},
+    "grid_end": grid_end.isoformat(),
+    "start_date": start_date.isoformat(),
+    "total_days": total_days,
+    "remaining": remaining,
+    "daily": {k: daily[k] for k in sorted(daily) if grid_start.isoformat() <= k <= grid_end.isoformat()},
     "palette": palette,
-    "v": 6,
+    "v": 7,
 }, sort_keys=True)
 sig = hashlib.sha1(sig_data.encode()).hexdigest()[:10]
 svg_path = cache_dir / ("sagistic-anki-heatmap-%s.svg" % sig)
@@ -110,33 +130,56 @@ if need_write:
         r_idx = idx % 7
         x = gx0 + c_idx * step_x
         y = gy0 + r_idx * step_y
-        c = daily.get(day.isoformat(), 0)
 
-        if c == 0:
+        if day > grid_end:
+            continue
+
+        c = daily.get(day.isoformat(), 0)
+        in_journey = start_date <= day <= journey_end
+        is_elapsed = day <= today
+
+        if in_journey and not is_elapsed:
+            # Remaining countdown day: subtle ghost cell
             fill = palette["outline"]
-            op = "0.24"
-            stroke = ""
-        elif c <= 10:
-            fill = palette["primary"]
-            op = "0.58"
-            stroke = ""
-        elif c <= 25:
-            fill = palette["primary"]
-            op = "0.84"
-            stroke = 'stroke="%s" stroke-opacity="0.28" stroke-width="0.45"' % palette["on_surface"]
-        elif c <= 45:
-            fill = palette["secondary"]
-            op = "0.96"
-            stroke = 'stroke="%s" stroke-opacity="0.45" stroke-width="0.5"' % palette["on_surface"]
+            op = "0.12"
+            stroke = 'stroke="%s" stroke-opacity="0.18" stroke-width="0.4"' % palette["on_surface"]
+        elif day < start_date:
+            # Pre-start days (includes Dec 27-28 before journey)
+            if c > 0:
+                fill = palette["primary"]
+                op = "0.55"
+                stroke = ""
+            else:
+                fill = palette["outline"]
+                op = "0.10"
+                stroke = ""
         else:
-            fill = palette["tertiary"]
-            op = "1.0"
-            stroke = 'stroke="%s" stroke-opacity="0.90" stroke-width="0.7"' % palette["on_surface"]
+            # Elapsed day (today or past within journey)
+            if c == 0:
+                fill = palette["outline"]
+                op = "0.28"
+                stroke = ""
+            elif c <= 10:
+                fill = palette["primary"]
+                op = "0.58"
+                stroke = ""
+            elif c <= 25:
+                fill = palette["primary"]
+                op = "0.84"
+                stroke = 'stroke="%s" stroke-opacity="0.28" stroke-width="0.45"' % palette["on_surface"]
+            elif c <= 45:
+                fill = palette["secondary"]
+                op = "0.96"
+                stroke = 'stroke="%s" stroke-opacity="0.45" stroke-width="0.5"' % palette["on_surface"]
+            else:
+                fill = palette["tertiary"]
+                op = "1.0"
+                stroke = 'stroke="%s" stroke-opacity="0.90" stroke-width="0.7"' % palette["on_surface"]
 
         if day == today:
             stroke = 'stroke="#ffffff" stroke-opacity="0.98" stroke-width="1.3"'
             if c == 0:
-                op = "0.40"
+                op = "0.42"
 
         cells.append(
             '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.7" fill="%s" fill-opacity="%s" %s/>'
@@ -152,7 +195,7 @@ if need_write:
     filtered = []
     last_x = -999
     for x, m in month_marks:
-        if x - last_x >= 36 and x >= gx0:
+        if x - last_x >= 38 and x >= gx0:
             filtered.append((x, m))
             last_x = x
 
@@ -163,9 +206,13 @@ if need_write:
             % (x, palette["on_surface"], m)
         )
 
-    window_start = today - datetime.timedelta(days=462)
-    lit_count = sum(1 for d, c in daily.items() if d >= window_start.isoformat() and c > 0)
-    summary_txt = "463 DAYS   •   %d LIT   •   TODAY %d   •   %dD STREAK" % (lit_count, today_count, streak)
+    lit_count = sum(
+        1 for d, c in daily.items()
+        if grid_start.isoformat() <= d <= grid_end.isoformat() and c > 0
+    )
+    summary_txt = "%d DAYS   •   %d LEFT   •   %d LIT   •   TODAY %d   •   %dD STREAK" % (
+        total_days, remaining, lit_count, today_count, streak
+    )
 
     legend = []
     ly = 118.0
@@ -175,7 +222,7 @@ if need_write:
         % (lx, ly + 6.4, palette["on_surface"])
     )
     levels = [
-        (palette["outline"], "0.24"),
+        (palette["outline"], "0.12"),
         (palette["primary"], "0.58"),
         (palette["primary"], "0.84"),
         (palette["secondary"], "0.96"),
@@ -192,6 +239,14 @@ if need_write:
         % (lx + 24 + 5 * (cw + 2.2) + 2, ly + 6.4, palette["on_surface"])
     )
 
+    # Journey progress bar at bottom edge: elapsed / total_days
+    bar_x = 14.0
+    bar_y = 140.0
+    bar_w = W - 28.0
+    bar_h = 2.5
+    progress = min(1.0, max(0.0, elapsed / total_days)) if total_days else 1.0
+    fill_w = bar_w * progress
+
     svg = (
         '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">'
         '<defs><linearGradient id="acc" x1="0" y1="0" x2="0" y2="1">'
@@ -203,6 +258,8 @@ if need_write:
         '%s%s'
         '<text x="14" y="122" fill="%s" font-family="Maple Mono NF, monospace" font-size="8.2" font-weight="800">%s</text>'
         '%s'
+        '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.2" fill="%s" fill-opacity="0.30"/>'
+        '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.2" fill="url(#acc)" fill-opacity="0.95"/>'
         '</svg>'
     ) % (
         W, H, W, H,
@@ -211,7 +268,9 @@ if need_write:
         W - 14, palette["outline"],
         "".join(m_texts), "".join(cells),
         palette["on_surface"], summary_txt,
-        "".join(legend)
+        "".join(legend),
+        bar_x, bar_y, bar_w, bar_h, palette["outline"],
+        bar_x, bar_y, fill_w, bar_h
     )
 
     cache_dir.mkdir(parents=True, exist_ok=True)
