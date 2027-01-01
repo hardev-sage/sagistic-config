@@ -50,15 +50,20 @@ except Exception:
 elapsed = max(0, (today - start_date).days)
 remaining = max(0, total_days - elapsed)
 
-# Past 53 weeks ending this week (today on right edge)
-weeks = 53
-weekday = (today.weekday() + 1) % 7  # Sun=0 .. Sat=6
-last_sunday = today - datetime.timedelta(days=weekday)
-grid_start = last_sunday - datetime.timedelta(days=(weeks - 1) * 7)
+# Streak & journey start strictly 27 Dec 2026 (Sunday)
+streak_start = datetime.date(2026, 12, 27)
+grid_start = streak_start
 
+# 463-day journey: 2 pre-start days (Dec 27, 28) + 460 countdown days + 1 final day = 463 inclusive
+journey_total = 463
+journey_end = grid_start + datetime.timedelta(days=journey_total - 1)
+days_elapsed_journey = max(0, min(journey_total, (today - grid_start).days + 1))
+days_left_journey = max(0, journey_total - days_elapsed_journey)
+
+# Streak counting only from Dec 27 2026
 streak = 0
 cur_day = today if daily.get(today.isoformat(), 0) > 0 else today - datetime.timedelta(days=1)
-while daily.get(cur_day.isoformat(), 0) > 0:
+while cur_day >= streak_start and daily.get(cur_day.isoformat(), 0) > 0:
     streak += 1
     cur_day -= datetime.timedelta(days=1)
 
@@ -87,12 +92,10 @@ if theme_file.exists():
 sig_data = json.dumps({
     "today": today.isoformat(),
     "grid_start": grid_start.isoformat(),
-    "start_date": start_date.isoformat(),
-    "total_days": total_days,
     "remaining": remaining,
     "daily": {k: daily[k] for k in sorted(daily) if k >= grid_start.isoformat()},
     "palette": palette,
-    "v": 10,
+    "v": 11,
 }, sort_keys=True)
 sig = hashlib.sha1(sig_data.encode()).hexdigest()[:10]
 svg_path = cache_dir / ("sagistic-anki-heatmap-%s.svg" % sig)
@@ -109,59 +112,63 @@ else:
 
 if need_write:
     W, H = 520, 148
-    gx0, gy0 = 18.0, 24.0
-    step_x = 9.15
+    gx0, gy0 = 16.0, 24.0
+    step_x = 7.35
     step_y = 8.6
-    cw = 7.2
+    cw = 6.25
     ch = 6.8
 
+    weeks = (journey_total + 6) // 7  # 67 weeks (469 slots for 463 days)
     cells = []
     month_marks = []
     last_m = None
     MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
     for idx in range(weeks * 7):
+        if idx >= journey_total:
+            break
         day = grid_start + datetime.timedelta(days=idx)
         c_idx = idx // 7
         r_idx = idx % 7
         x = gx0 + c_idx * step_x
         y = gy0 + r_idx * step_y
-
-        if day > today + datetime.timedelta(days=(6 - weekday)):
-            continue
-
         c = daily.get(day.isoformat(), 0)
-        if day > today:
-            continue
+        is_elapsed = day <= today
 
-        if c == 0:
-            fill = palette["outline"]
-            op = "0.24"
-            stroke = ""
-        elif c <= 10:
-            fill = palette["primary"]
-            op = "0.58"
-            stroke = ""
-        elif c <= 25:
-            fill = palette["primary"]
-            op = "0.85"
-            stroke = 'stroke="%s" stroke-opacity="0.28" stroke-width="0.45"' % palette["on_surface"]
-        elif c <= 45:
-            fill = palette["secondary"]
-            op = "0.96"
-            stroke = 'stroke="%s" stroke-opacity="0.45" stroke-width="0.5"' % palette["on_surface"]
+        if is_elapsed:
+            if c == 0:
+                fill = palette["outline"]
+                op = "0.34"
+                stroke = ""
+            elif c <= 10:
+                fill = palette["primary"]
+                op = "0.65"
+                stroke = ""
+            elif c <= 25:
+                fill = palette["primary"]
+                op = "0.88"
+                stroke = 'stroke="%s" stroke-opacity="0.32" stroke-width="0.5"' % palette["on_surface"]
+            elif c <= 45:
+                fill = palette["secondary"]
+                op = "0.98"
+                stroke = 'stroke="%s" stroke-opacity="0.48" stroke-width="0.55"' % palette["on_surface"]
+            else:
+                fill = palette["tertiary"]
+                op = "1.0"
+                stroke = 'stroke="%s" stroke-opacity="0.90" stroke-width="0.65"' % palette["on_surface"]
         else:
-            fill = palette["tertiary"]
-            op = "1.0"
-            stroke = 'stroke="%s" stroke-opacity="0.85" stroke-width="0.65"' % palette["on_surface"]
+            # Future countdown cells: clear structured ghost grid
+            fill = palette["outline"]
+            op = "0.48"
+            stroke = 'stroke="%s" stroke-opacity="0.16" stroke-width="0.4"' % palette["on_surface"]
 
         if day == today:
             stroke = 'stroke="#ffffff" stroke-opacity="0.98" stroke-width="1.3"'
             if c == 0:
-                op = "0.42"
+                op = "0.45"
 
         cells.append(
-            '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.7" fill="%s" fill-opacity="%s" %s/>'
+            '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.6" fill="%s" fill-opacity="%s" %s/>'
             % (x, y, cw, ch, fill, op, stroke)
         )
 
@@ -174,78 +181,89 @@ if need_write:
     filtered = []
     last_x = -999
     for x, m in month_marks:
-        if x - last_x >= 32 and x >= gx0:
+        if x - last_x >= 26 and x >= gx0:
             filtered.append((x, m))
             last_x = x
 
     m_texts = []
     for x, m in filtered:
-        lx = min(x, W - 26.0)
+        lx = min(x, W - 24.0)
         m_texts.append(
-            '<text x="%.1f" y="16" fill="%s" fill-opacity="0.84" font-family="Maple Mono NF, monospace" font-size="7.8" font-weight="800">%s</text>'
+            '<text x="%.1f" y="16" fill="%s" fill-opacity="0.86" font-family="Maple Mono NF, monospace" font-size="7.6" font-weight="800">%s</text>'
             % (lx, palette["on_surface"], m)
         )
 
-    lit_count = sum(1 for d, c in daily.items() if d >= grid_start.isoformat() and c > 0)
-    summary_txt = "%d DAYS LEFT   •   %d LIT   •   TODAY %d   •   %dD STREAK" % (
-        remaining, lit_count, today_count, streak
+    lit_count = sum(
+        1 for d, c in daily.items()
+        if grid_start.isoformat() <= d <= today.isoformat() and c > 0
+    )
+    summary_txt = "%dD STREAK (SINCE 27 DEC)   •   %d DAYS LEFT   •   TODAY %d" % (
+        streak, remaining, today_count
     )
 
     legend = []
     ly = 102.0
     lx = 356.0
     legend.append(
-        '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.82" font-family="Maple Mono NF, monospace" font-size="8.0" font-weight="800">Less</text>'
+        '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.82" font-family="Maple Mono NF, monospace" font-size="7.8" font-weight="800">Less</text>'
         % (lx, ly + 6.2, palette["on_surface"])
     )
     levels = [
-        (palette["outline"], "0.24"),
-        (palette["primary"], "0.58"),
-        (palette["primary"], "0.85"),
-        (palette["secondary"], "0.96"),
+        (palette["outline"], "0.48"),
+        (palette["primary"], "0.65"),
+        (palette["primary"], "0.88"),
+        (palette["secondary"], "0.98"),
         (palette["tertiary"], "1.0"),
     ]
     for i, (f, o) in enumerate(levels):
-        sx = lx + 24 + i * (6.6 + 2.0)
+        sx = lx + 23 + i * (6.2 + 1.9)
         legend.append(
-            '<rect x="%.1f" y="%.1f" width="6.6" height="6.4" rx="1.6" fill="%s" fill-opacity="%s"/>'
+            '<rect x="%.1f" y="%.1f" width="6.2" height="6.4" rx="1.6" fill="%s" fill-opacity="%s"/>'
             % (sx, ly, f, o)
         )
     legend.append(
-        '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.82" font-family="Maple Mono NF, monospace" font-size="8.0" font-weight="800">More</text>'
-        % (lx + 24 + 5 * (6.6 + 2.0) + 2, ly + 6.2, palette["on_surface"])
+        '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.82" font-family="Maple Mono NF, monospace" font-size="7.8" font-weight="800">More</text>'
+        % (lx + 23 + 5 * (6.2 + 1.9) + 2, ly + 6.2, palette["on_surface"])
     )
 
-    # Japan journey progress bar synced with calendar
-    bar_x = 18.0
-    bar_y = 128.0
-    bar_w = W - 36.0
-    bar_h = 4.0
-    progress = min(1.0, max(0.0, elapsed / total_days)) if total_days else 1.0
-    fill_w = max(10.0, bar_w * progress)
-    bar_txt = "%d / %d JOURNEY" % (elapsed, total_days)
+    # Vertical TODAY divider between elapsed and remaining days
+    today_col = (today - grid_start).days // 7
+    div_x = gx0 + today_col * step_x + cw + (step_x - cw) / 2.0
+    today_divider = (
+        '<line x1="%.1f" y1="20" x2="%.1f" y2="90" stroke="%s" stroke-opacity="0.75" stroke-width="1.2" stroke-dasharray="3 2"/>'
+        '<text x="%.1f" y="14" fill="%s" fill-opacity="0.92" font-family="Maple Mono NF, monospace" font-size="6.2" font-weight="900" text-anchor="middle">TODAY</text>'
+    ) % (div_x, div_x, palette["primary"], div_x, palette["primary"])
+
+    # Journey progress bar synced with 460-day countdown / 463-day grid
+    bar_x = 16.0
+    bar_y = 130.0
+    bar_w = W - 32.0
+    bar_h = 3.5
+    progress = min(1.0, max(0.0, days_elapsed_journey / journey_total)) if journey_total else 1.0
+    fill_w = max(12.0, bar_w * progress)
+    bar_txt = "%d / %d JOURNEY  (%dD LEFT)" % (days_elapsed_journey, journey_total, remaining)
 
     svg = (
         '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">'
         '<defs><linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">'
         '<stop offset="0%%" stop-color="%s"/><stop offset="100%%" stop-color="%s"/>'
         '</linearGradient></defs>'
-        '<rect x="1.5" y="1.5" width="%d" height="%d" rx="14" fill="%s" fill-opacity="0.88" stroke="%s" stroke-opacity="0.50" stroke-width="1.5"/>'
+        '<rect x="1.5" y="1.5" width="%d" height="%d" rx="14" fill="%s" fill-opacity="0.88" stroke="%s" stroke-opacity="0.52" stroke-width="1.5"/>'
         '<rect x="1.5" y="16" width="3.5" height="%d" rx="1.7" fill="url(#acc)" fill-opacity="0.92"/>'
-        '<line x1="14" y1="94" x2="%d" y2="94" stroke="%s" stroke-opacity="0.22" stroke-width="1"/>'
-        '%s%s'
-        '<text x="18" y="116" fill="%s" font-family="Maple Mono NF, monospace" font-size="8.2" font-weight="800">%s</text>'
+        '<line x1="14" y1="95" x2="%d" y2="95" stroke="%s" stroke-opacity="0.22" stroke-width="1"/>'
+        '%s%s%s'
+        '<text x="16" y="116" fill="%s" font-family="Maple Mono NF, monospace" font-size="7.8" font-weight="800">%s</text>'
         '%s'
-        '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="2" fill="%s" fill-opacity="0.35"/>'
-        '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="2" fill="url(#acc)" fill-opacity="1.0"/>'
-        '<text x="%.1f" y="143" fill="%s" fill-opacity="0.75" font-family="Maple Mono NF, monospace" font-size="7.0" font-weight="800">%s</text>'
+        '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.8" fill="%s" fill-opacity="0.40"/>'
+        '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="1.8" fill="url(#acc)" fill-opacity="1.0"/>'
+        '<text x="%.1f" y="143" fill="%s" fill-opacity="0.78" font-family="Maple Mono NF, monospace" font-size="6.8" font-weight="800">%s</text>'
         '</svg>'
     ) % (
         W, H, W, H,
         palette["primary"], palette["secondary"],
         W - 3, H - 3, palette["surface"], palette["primary"], H - 34,
         W - 14, palette["outline"],
-        "".join(m_texts), "".join(cells),
+        "".join(m_texts), "".join(cells), today_divider,
         palette["on_surface"], summary_txt,
         "".join(legend),
         bar_x, bar_y, bar_w, bar_h, palette["outline"],
