@@ -50,20 +50,14 @@ except Exception:
 elapsed = max(0, (today - start_date).days)
 remaining = max(0, total_days - elapsed)
 
-# Streak & journey start strictly 27 Dec 2026 (Sunday)
-streak_start = datetime.date(2026, 12, 27)
-grid_start = streak_start
+# Streak & heatmap start strictly 27 Dec 2026 (Sunday), 463 days total (Dec 27 -> Apr 2028)
+grid_start = datetime.date(2026, 12, 27)
+journey_grid_total = 463
+journey_end = grid_start + datetime.timedelta(days=journey_grid_total - 1)
 
-# 463-day journey: 2 pre-start days (Dec 27, 28) + 460 countdown days + 1 final day = 463 inclusive
-journey_total = 463
-journey_end = grid_start + datetime.timedelta(days=journey_total - 1)
-days_elapsed_journey = max(0, min(journey_total, (today - grid_start).days + 1))
-days_left_journey = max(0, journey_total - days_elapsed_journey)
-
-# Streak counting only from Dec 27 2026
 streak = 0
 cur_day = today if daily.get(today.isoformat(), 0) > 0 else today - datetime.timedelta(days=1)
-while cur_day >= streak_start and daily.get(cur_day.isoformat(), 0) > 0:
+while cur_day >= grid_start and daily.get(cur_day.isoformat(), 0) > 0:
     streak += 1
     cur_day -= datetime.timedelta(days=1)
 
@@ -92,10 +86,12 @@ if theme_file.exists():
 sig_data = json.dumps({
     "today": today.isoformat(),
     "grid_start": grid_start.isoformat(),
+    "start_date": start_date.isoformat(),
+    "total_days": total_days,
     "remaining": remaining,
     "daily": {k: daily[k] for k in sorted(daily) if k >= grid_start.isoformat()},
     "palette": palette,
-    "v": 11,
+    "v": 12,
 }, sort_keys=True)
 sig = hashlib.sha1(sig_data.encode()).hexdigest()[:10]
 svg_path = cache_dir / ("sagistic-anki-heatmap-%s.svg" % sig)
@@ -113,19 +109,19 @@ else:
 if need_write:
     W, H = 520, 148
     gx0, gy0 = 16.0, 24.0
-    step_x = 7.35
-    step_y = 8.6
-    cw = 6.25
-    ch = 6.8
+    step_x = 7.32
+    step_y = 8.60
+    cw = 6.20
+    ch = 6.80
+    weeks = (journey_grid_total + 6) // 7  # 67 weeks
 
-    weeks = (journey_total + 6) // 7  # 67 weeks (469 slots for 463 days)
     cells = []
     month_marks = []
     last_m = None
     MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
     for idx in range(weeks * 7):
-        if idx >= journey_total:
+        if idx >= journey_grid_total:
             break
         day = grid_start + datetime.timedelta(days=idx)
         c_idx = idx // 7
@@ -142,25 +138,25 @@ if need_write:
                 stroke = ""
             elif c <= 10:
                 fill = palette["primary"]
-                op = "0.65"
+                op = "0.68"
                 stroke = ""
             elif c <= 25:
                 fill = palette["primary"]
-                op = "0.88"
-                stroke = 'stroke="%s" stroke-opacity="0.32" stroke-width="0.5"' % palette["on_surface"]
+                op = "0.90"
+                stroke = 'stroke="%s" stroke-opacity="0.35" stroke-width="0.5"' % palette["on_surface"]
             elif c <= 45:
                 fill = palette["secondary"]
                 op = "0.98"
-                stroke = 'stroke="%s" stroke-opacity="0.48" stroke-width="0.55"' % palette["on_surface"]
+                stroke = 'stroke="%s" stroke-opacity="0.50" stroke-width="0.55"' % palette["on_surface"]
             else:
                 fill = palette["tertiary"]
                 op = "1.0"
                 stroke = 'stroke="%s" stroke-opacity="0.90" stroke-width="0.65"' % palette["on_surface"]
         else:
-            # Future countdown cells: clear structured ghost grid
+            # Future countdown days: quiet hollow-style grid
             fill = palette["outline"]
-            op = "0.48"
-            stroke = 'stroke="%s" stroke-opacity="0.16" stroke-width="0.4"' % palette["on_surface"]
+            op = "0.18"
+            stroke = 'stroke="%s" stroke-opacity="0.22" stroke-width="0.45"' % palette["on_surface"]
 
         if day == today:
             stroke = 'stroke="#ffffff" stroke-opacity="0.98" stroke-width="1.3"'
@@ -178,40 +174,37 @@ if need_write:
                 month_marks.append((x, m))
                 last_m = m
 
+    # Spread month labels so Jan 2027 isn't dropped when sharing col 0 with Dec 2026
     filtered = []
     last_x = -999
     for x, m in month_marks:
-        if x - last_x >= 26 and x >= gx0:
-            filtered.append((x, m))
-            last_x = x
+        nx = x
+        if nx - last_x < 24:
+            nx = last_x + 24
+        if nx <= W - 26:
+            filtered.append((nx, m))
+            last_x = nx
 
     m_texts = []
     for x, m in filtered:
-        lx = min(x, W - 24.0)
         m_texts.append(
             '<text x="%.1f" y="16" fill="%s" fill-opacity="0.86" font-family="Maple Mono NF, monospace" font-size="7.6" font-weight="800">%s</text>'
-            % (lx, palette["on_surface"], m)
+            % (x, palette["on_surface"], m)
         )
 
-    lit_count = sum(
-        1 for d, c in daily.items()
-        if grid_start.isoformat() <= d <= today.isoformat() and c > 0
-    )
-    summary_txt = "%dD STREAK (SINCE 27 DEC)   •   %d DAYS LEFT   •   TODAY %d" % (
-        streak, remaining, today_count
-    )
+    summary_txt = "%d DAYS LEFT   •   %dD STREAK   •   TODAY %d" % (remaining, streak, today_count)
 
     legend = []
     ly = 102.0
     lx = 356.0
     legend.append(
         '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.82" font-family="Maple Mono NF, monospace" font-size="7.8" font-weight="800">Less</text>'
-        % (lx, ly + 6.2, palette["on_surface"])
+        % (lx, ly + 6.0, palette["on_surface"])
     )
     levels = [
-        (palette["outline"], "0.48"),
-        (palette["primary"], "0.65"),
-        (palette["primary"], "0.88"),
+        (palette["outline"], "0.18"),
+        (palette["primary"], "0.68"),
+        (palette["primary"], "0.90"),
         (palette["secondary"], "0.98"),
         (palette["tertiary"], "1.0"),
     ]
@@ -223,25 +216,29 @@ if need_write:
         )
     legend.append(
         '<text x="%.1f" y="%.1f" fill="%s" fill-opacity="0.82" font-family="Maple Mono NF, monospace" font-size="7.8" font-weight="800">More</text>'
-        % (lx + 23 + 5 * (6.2 + 1.9) + 2, ly + 6.2, palette["on_surface"])
+        % (lx + 23 + 5 * (6.2 + 1.9) + 2, ly + 6.0, palette["on_surface"])
     )
 
-    # Vertical TODAY divider between elapsed and remaining days
-    today_col = (today - grid_start).days // 7
-    div_x = gx0 + today_col * step_x + cw + (step_x - cw) / 2.0
-    today_divider = (
-        '<line x1="%.1f" y1="20" x2="%.1f" y2="90" stroke="%s" stroke-opacity="0.75" stroke-width="1.2" stroke-dasharray="3 2"/>'
-        '<text x="%.1f" y="14" fill="%s" fill-opacity="0.92" font-family="Maple Mono NF, monospace" font-size="6.2" font-weight="900" text-anchor="middle">TODAY</text>'
-    ) % (div_x, div_x, palette["primary"], div_x, palette["primary"])
+    # Highlight bracket around the 6 lit streak cells at left (rows 0..5, col 0)
+    streak_rows = min(streak, 7)
+    bracket = ""
+    if streak_rows > 0:
+        bx = gx0 - 3.5
+        by1 = gy0 - 1.0
+        by2 = gy0 + (streak_rows - 1) * step_y + ch + 1.0
+        bracket = (
+            '<path d="M %.1f %.1f L %.1f %.1f L %.1f %.1f L %.1f %.1f" '
+            'fill="none" stroke="%s" stroke-opacity="0.85" stroke-width="1.3" stroke-linecap="round"/>'
+        ) % (bx + 2.5, by1, bx, by1, bx, by2, bx + 2.5, by2, palette["primary"])
 
-    # Journey progress bar synced with 460-day countdown / 463-day grid
+    # Calendar-synced 460-day progress bar (start_date Dec 29 -> 460 days)
     bar_x = 16.0
     bar_y = 130.0
     bar_w = W - 32.0
     bar_h = 3.5
-    progress = min(1.0, max(0.0, days_elapsed_journey / journey_total)) if journey_total else 1.0
-    fill_w = max(12.0, bar_w * progress)
-    bar_txt = "%d / %d JOURNEY  (%dD LEFT)" % (days_elapsed_journey, journey_total, remaining)
+    progress = min(1.0, max(0.0, elapsed / total_days)) if total_days else 1.0
+    fill_w = max(10.0, bar_w * progress)
+    bar_txt = "%d / %d JOURNEY  •  %d DAYS LEFT" % (elapsed, total_days, remaining)
 
     svg = (
         '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">'
@@ -263,7 +260,7 @@ if need_write:
         palette["primary"], palette["secondary"],
         W - 3, H - 3, palette["surface"], palette["primary"], H - 34,
         W - 14, palette["outline"],
-        "".join(m_texts), "".join(cells), today_divider,
+        "".join(m_texts), bracket, "".join(cells),
         palette["on_surface"], summary_txt,
         "".join(legend),
         bar_x, bar_y, bar_w, bar_h, palette["outline"],
