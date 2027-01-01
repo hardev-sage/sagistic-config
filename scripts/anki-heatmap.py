@@ -50,15 +50,12 @@ except Exception:
 elapsed = max(0, (today - start_date).days)
 remaining = max(0, total_days - elapsed)
 
-# Match Image 2: 35 weeks (Dec '26 -> Aug '27), starting Mon 21 Dec 2026
-# Sun 27 Dec 2026 = col 0 row 6 (bottom)
-# Mon 28 Dec 2026 - Fri 1 Jan 2027 = col 1 rows 0..4 (top)
 grid_start = datetime.date(2026, 12, 21)
 streak_start = datetime.date(2026, 12, 27)
 weeks = 35
 grid_end = grid_start + datetime.timedelta(days=(weeks * 7) - 1)
 
-# Real Anki stats since Dec 27, 2026
+# Stats since 27 Dec 2026
 streak = 0
 cur_day = today if daily.get(today.isoformat(), 0) > 0 else today - datetime.timedelta(days=1)
 while cur_day >= streak_start and daily.get(cur_day.isoformat(), 0) > 0:
@@ -90,9 +87,9 @@ daily_avg = round(total_window_reviews / active_days) if active_days else 0
 learned_pct = round(100 * active_days / elapsed_streak_days) if elapsed_streak_days else 0
 
 palette = {
-    "primary": "#d6c2ff",
-    "secondary": "#cbb8ff",
-    "tertiary": "#b9a6ff",
+    "primary": "#7fd4e8",
+    "secondary": "#f0a8c0",
+    "tertiary": "#b8e8f8",
     "surface": "#16131c",
     "on_surface": "#eae1f4",
     "outline": "#4a4354",
@@ -115,7 +112,7 @@ sig_data = json.dumps({
     "remaining": remaining,
     "daily": {k: daily[k] for k in sorted(daily) if k >= streak_start.isoformat()},
     "palette": palette,
-    "v": 18,
+    "v": 19,
 }, sort_keys=True)
 sig = hashlib.sha1(sig_data.encode()).hexdigest()[:10]
 svg_path = cache_dir / ("sagistic-anki-heatmap-%s.svg" % sig)
@@ -145,7 +142,6 @@ if need_write:
         if day > grid_end:
             break
         if day < streak_start:
-            # Before Dec 27, 2026: leave completely blank (remove everything before 27 Dec)
             continue
 
         c_idx = idx // 7
@@ -174,12 +170,12 @@ if need_write:
             else:
                 fill = palette["tertiary"]
                 op = "1.0"
-                stroke = 'stroke="#ffffff" stroke-opacity="0.85" stroke-width="0.7"'
+                stroke = 'stroke="%s" stroke-opacity="0.85" stroke-width="0.7"' % palette["on_surface"]
         else:
-            # Future cells: dark charcoal squares exactly like Anki Image 2
-            fill = "#ffffff"
-            op = "0.055"
-            stroke = 'stroke="%s" stroke-opacity="0.14" stroke-width="0.5"' % palette["on_surface"]
+            # Matugen-tinted dark neutral future cells (no old blue hardcode)
+            fill = palette["outline"]
+            op = "0.20"
+            stroke = 'stroke="%s" stroke-opacity="0.16" stroke-width="0.5"' % palette["on_surface"]
 
         if day == today:
             stroke = 'stroke="#ffffff" stroke-opacity="0.98" stroke-width="1.5"'
@@ -191,7 +187,7 @@ if need_write:
             % (x, y, cw, ch, fill, op, stroke)
         )
 
-    # Month labels centered on each month's columns like Image 2
+    # Month labels with guaranteed spacing
     month_spans = {}
     for idx in range(weeks * 7):
         day = grid_start + datetime.timedelta(days=idx)
@@ -205,19 +201,28 @@ if need_write:
             month_spans[key][1] = c_idx
 
     m_texts = []
+    last_x = -999.0
     for (yr, mo) in sorted(month_spans):
         c_min, c_max = month_spans[(yr, mo)]
-        if c_max == c_min and mo == 12 and yr == 2026:
-            lx = gx0 + 4.0
+        if yr == 2026 and mo == 12:
+            lx = gx0 - 4.0
+            label = "Dec '26"
+        elif yr == 2027 and mo == 1:
+            lx = gx0 + 1.4 * step_x
+            label = "Jan '27"
         else:
             lx = gx0 + ((c_min + c_max) / 2.0) * step_x
-        label = "%s '%02d" % (MONTHS[mo - 1], yr % 100)
+            label = MONTHS[mo - 1]
+        if lx - last_x < 44.0:
+            lx = last_x + 44.0
+        if lx > W - 30.0:
+            break
         m_texts.append(
-            '<text x="%.1f" y="16" fill="%s" fill-opacity="0.85" font-family="Maple Mono NF, monospace" font-size="7.6" font-weight="800">%s</text>'
+            '<text x="%.1f" y="16" fill="%s" fill-opacity="0.85" font-family="Maple Mono NF, monospace" font-size="7.2" font-weight="800">%s</text>'
             % (lx, palette["on_surface"], label)
         )
+        last_x = lx
 
-    # Weekday labels M T W T F S S
     wk_labels = ["M", "T", "W", "T", "F", "S", "S"]
     wk_texts = []
     for r_idx, wl in enumerate(wk_labels):
@@ -239,7 +244,7 @@ if need_write:
         % (lx, ly + 6.0, palette["on_surface"])
     )
     levels = [
-        ("#ffffff", "0.055"),
+        (palette["outline"], "0.20"),
         (palette["primary"], "0.72"),
         (palette["primary"], "0.90"),
         (palette["secondary"], "1.0"),
@@ -256,7 +261,6 @@ if need_write:
         % (lx + 22 + 5 * (6.6 + 1.8) + 2, ly + 6.0, palette["on_surface"])
     )
 
-    # Synced Japan Journey bar at bottom (matches calendar card 457 DAYS REMAINING)
     bar_x = 28.0
     bar_y = 131.0
     bar_w = W - 56.0

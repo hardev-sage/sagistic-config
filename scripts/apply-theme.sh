@@ -74,6 +74,18 @@ if pgrep -x dunst >/dev/null 2>&1; then
 fi
 "$BASE/scripts/japan-counter.sh" --force >/dev/null 2>&1 || true
 "$BASE/scripts/anki-heatmap.py" --force >/dev/null 2>&1 || true
+
+"$BASE/scripts/japan-counter.sh" --force >/dev/null 2>&1 || true
+python3 "$BASE/scripts/anki-heatmap.py" --force >/dev/null 2>&1 || true
+if command -v eww >/dev/null 2>&1 && eww --config "$BASE/eww" ping >/dev/null 2>&1; then
+  ANKI_SVG=$(bash "$BASE/scripts/anki-svg-path.sh" 2>/dev/null || true)
+  JP_SVG=$(bash "$BASE/scripts/japan-svg-path.sh" 2>/dev/null || true)
+  JDAYS=$(python3 "$BASE/scripts/japan-counter.sh" 2>/dev/null || true)
+  [ -n "$ANKI_SVG" ] && eww --config "$BASE/eww" update anki_svg "$ANKI_SVG" >/dev/null 2>&1 || true
+  [ -n "$JP_SVG" ]   && eww --config "$BASE/eww" update jp_svg "$JP_SVG" >/dev/null 2>&1 || true
+  [ -n "$JDAYS" ]    && eww --config "$BASE/eww" update japan_days "$JDAYS" >/dev/null 2>&1 || true
+  eww --config "$BASE/eww" reload >/dev/null 2>&1 || true
+fi
 hyprctl reload >/dev/null 2>&1 || true
 pgrep -x waybar >/dev/null 2>&1 && pkill -SIGUSR2 -x waybar >/dev/null 2>&1 || true
 
