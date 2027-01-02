@@ -1,7 +1,7 @@
 return {
   mainMod        = "SUPER",
   terminal       = "kitty",
-  fileManager    = "dolphin",
+  fileManager    = "nemo",
   menu           = "rofi -show drun",
   browser        = "zen-browser",
   lock           = "hyprlock",

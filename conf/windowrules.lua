@@ -21,7 +21,7 @@ return function(vars)
   hl.window_rule({ name = "ws5-video", match = { class = "^(mpv|vlc|VLC|celluloid|io.github.celluloid_player.Celluloid|totem|org.gnome.Totem|haruna|org.kde.haruna)$" }, workspace = "5" })
 
   -- Floats
-  hl.window_rule({ name = "dolphin-always-float", match = { class = "^(org\\.kde\\.dolphin|dolphin)$" }, float = true, size = "880 560", center = true })
+  hl.window_rule({ name = "nemo-always-float", match = { class = "^(nemo|Nemo)$" }, float = true, size = "880 560", center = true })
   hl.window_rule({ name = "waypaper-always-float", match = { class = "^(waypaper|Waypaper)$" }, float = true, size = "780 540", center = true })
   hl.window_rule({ name = "float-better-control", match = { class = "^(better-control|better_control)$" }, float = true, size = "760 520", center = true })
   hl.window_rule({ name = "float-pavucontrol", match = { class = "^(org.pulseaudio.pavucontrol|pavucontrol)$" }, float = true, size = "720 480", center = true })
